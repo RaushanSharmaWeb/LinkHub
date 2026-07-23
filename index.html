@@ -1,1166 +1,1015 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Link Hub</title>
-    <meta name="description" content="My personal link hub - all important websites in one place">
-    <meta name="theme-color" content="#0f172a">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkHub</title>
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;LinkHub&quot;,&quot;short_name&quot;:&quot;LinkHub&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%230f172a&quot;,&quot;theme_color&quot;:&quot;%230f172a&quot;,&quot;icons&quot;:[{&quot;src&quot;:&quot;https://cdn-icons-png.flaticon.com/512/6994/6994770.png&quot;,&quot;sizes&quot;:&quot;512x512&quot;,&quot;type&quot;:&quot;image/png&quot;}]}">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/6994/6994770.png">
+<link rel="icon" href="https://cdn-icons-png.flaticon.com/512/6994/6994770.png" sizes="60x60">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root[data-theme="dark"]{--bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--card:rgba(30,41,59,0.75);--border:rgba(255,255,255,0.08);--text:#f8fafc;--text2:#94a3b8;--input-bg:#0f172a;--input-border:#475569;--nav-border:#1e293b;--scrollbar:#475569;--modal-bg:rgba(0,0,0,0.88);--section-bg:rgba(255,255,255,0.03)}
+:root[data-theme="light"]{--bg:#f1f5f9;--bg2:#fff;--bg3:#e2e8f0;--card:rgba(255,255,255,0.9);--border:rgba(0,0,0,0.08);--text:#0f172a;--text2:#475569;--input-bg:#f8fafc;--input-border:#cbd5e1;--nav-border:#e2e8f0;--scrollbar:#94a3b8;--modal-bg:rgba(0,0,0,0.6);--section-bg:rgba(0,0,0,0.03)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;transition:background .3s,color .3s;min-height:100vh}
+.glass-card{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--border);box-shadow:0 4px 24px rgba(0,0,0,0.12);transition:transform .2s,box-shadow .2s,border-color .2s;cursor:pointer}
+@media(min-width:1024px){.glass-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,0.25)}}
+.hidden{display:none!important}
+.scrollbar-hide::-webkit-scrollbar{display:none}.scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:10px}
+.theme-input{background:var(--input-bg)!important;border-color:var(--input-border)!important;color:var(--text)!important}
+.theme-input::placeholder{color:var(--text2)}.theme-input:focus{border-color:#3b82f6!important;outline:none}
+.nav-border{border-color:var(--nav-border)}.modal-overlay{background:var(--modal-bg)!important}
+.theme-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);transition:all .2s}.theme-btn:hover{opacity:.8}
 
-    <!-- PWA Manifest inline -->
-    <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;LinkHub&quot;,&quot;short_name&quot;:&quot;LinkHub&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%230f172a&quot;,&quot;theme_color&quot;:&quot;%230f172a&quot;,&quot;icons&quot;:[{&quot;src&quot;:&quot;https://cdn-icons-png.flaticon.com/512/6994/6994770.png&quot;,&quot;sizes&quot;:&quot;512x512&quot;,&quot;type&quot;:&quot;image/png&quot;}]}">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/6994/6994770.png">
-    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/6994/6994770.png" sizes="60x60">
+/* TOAST */
+#toastContainer{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.toast{display:flex;align-items:center;gap:.75rem;padding:.75rem 1.25rem;border-radius:.75rem;font-size:.88rem;font-weight:500;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:slideIn .3s ease,fadeOut .4s ease 2.6s forwards;pointer-events:all;max-width:320px}
+.toast.success{background:#16a34a}.toast.error{background:#dc2626}.toast.info{background:#2563eb}.toast.warning{background:#d97706}
+@keyframes slideIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0;transform:translateX(60px)}}
 
-    <link rel="preconnect" href="https://useful-4d6ac-default-rtdb.firebaseio.com">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Chart.js for Analytics -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+/* DRAG DROP */
+.drag-over{border:2px dashed #3b82f6!important;opacity:.7;transform:scale(.98)}.dragging{opacity:.35;transform:scale(.95)}
 
-    <style>
-        /* ===== THEME VARIABLES ===== */
-        :root[data-theme="dark"] {
-            --bg:#0f172a; --bg2:#1e293b; --bg3:#334155;
-            --card:rgba(30,41,59,0.7); --border:rgba(255,255,255,0.1);
-            --text:#f8fafc; --text2:#94a3b8;
-            --input-bg:#0f172a; --input-border:#475569;
-            --nav-border:#374151; --scrollbar:#475569;
-            --modal-bg:rgba(0,0,0,0.85);
-            --section-bg:rgba(255,255,255,0.03);
-        }
-        :root[data-theme="light"] {
-            --bg:#f1f5f9; --bg2:#ffffff; --bg3:#e2e8f0;
-            --card:rgba(255,255,255,0.85); --border:rgba(0,0,0,0.1);
-            --text:#0f172a; --text2:#475569;
-            --input-bg:#f8fafc; --input-border:#cbd5e1;
-            --nav-border:#e2e8f0; --scrollbar:#94a3b8;
-            --modal-bg:rgba(0,0,0,0.6);
-            --section-bg:rgba(0,0,0,0.03);
-        }
+/* BADGES */
+.click-badge{position:absolute;top:6px;right:6px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:#93c5fd;font-size:10px;padding:2px 6px;border-radius:999px;font-weight:600;z-index:5}
+.pin-badge{position:absolute;top:-4px;left:50%;transform:translateX(-50%);background:#7c3aed;color:#fff;font-size:9px;padding:1px 8px;border-radius:999px;font-weight:700;z-index:20;white-space:nowrap}
+.private-badge{position:absolute;top:0;left:0;right:0;background:rgba(239,68,68,.15);border-bottom:1px solid rgba(239,68,68,.3);color:#fca5a5;font-size:9px;text-align:center;padding:2px 0;font-weight:700;letter-spacing:.05em;border-radius:1rem 1rem 0 0}
 
-        body { background-color:var(--bg); color:var(--text); font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; transition:background-color 0.3s,color 0.3s; }
+/* SEARCH HINT */
+.search-hint{position:absolute;right:72px;top:50%;transform:translateY(-50%);background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:11px;padding:2px 7px;border-radius:5px;pointer-events:none;transition:opacity .2s}
 
-        .glass-card {
-            background:var(--card); backdrop-filter:blur(12px);
-            border:1px solid var(--border);
-            box-shadow:0 4px 30px rgba(0,0,0,0.1);
-            transition:transform 0.2s,box-shadow 0.2s,border-color 0.2s;
-            cursor:pointer;
-        }
-        @media(min-width:1024px){ .glass-card:hover{ transform:translateY(-5px); box-shadow:0 10px 30px rgba(0,0,0,0.3); } }
+/* DESC */
+.desc-text{color:var(--text2);font-size:.72rem;line-height:1.3;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-        .hidden{ display:none !important; }
-        .scrollbar-hide::-webkit-scrollbar{ display:none; }
-        .scrollbar-hide{ -ms-overflow-style:none; scrollbar-width:none; }
-        ::-webkit-scrollbar{ width:4px; }
-        ::-webkit-scrollbar-track{ background:transparent; }
-        ::-webkit-scrollbar-thumb{ background:var(--scrollbar); border-radius:10px; }
+/* SECTION LABEL */
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:.5rem;display:flex;align-items:center;gap:6px}
+.recently-section{background:var(--section-bg);border:1px solid var(--border);border-radius:1rem;padding:1rem;margin-bottom:1rem}
 
-        .theme-input{ background:var(--input-bg)!important; border-color:var(--input-border)!important; color:var(--text)!important; }
-        .theme-input::placeholder{ color:var(--text2); }
-        .theme-input:focus{ border-color:#3b82f6!important; }
+/* ANALYTICS */
+.analytics-bar-wrap{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.analytics-bar{height:8px;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#8b5cf6);transition:width .6s cubic-bezier(.4,0,.2,1)}
+.analytics-name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:120px;flex-shrink:0}
+.analytics-count{font-size:11px;color:var(--text2);white-space:nowrap}
 
-        /* ===== TOAST ===== */
-        #toastContainer{ position:fixed; bottom:1.5rem; right:1.5rem; z-index:9999; display:flex; flex-direction:column; gap:0.5rem; pointer-events:none; }
-        .toast{ display:flex; align-items:center; gap:0.75rem; padding:0.75rem 1.25rem; border-radius:0.75rem; font-size:0.9rem; font-weight:500; color:white; box-shadow:0 8px 24px rgba(0,0,0,0.4); animation:slideIn 0.3s ease,fadeOut 0.4s ease 2.6s forwards; pointer-events:all; max-width:320px; }
-        .toast.success{ background:#16a34a; } .toast.error{ background:#dc2626; } .toast.info{ background:#2563eb; } .toast.warning{ background:#d97706; }
-        @keyframes slideIn{ from{opacity:0;transform:translateX(60px)} to{opacity:1;transform:translateX(0)} }
-        @keyframes fadeOut{ from{opacity:1} to{opacity:0;transform:translateX(60px)} }
+/* COLOR SWATCH */
+.color-swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s;flex-shrink:0}
+.color-swatch.active,.color-swatch:hover{border-color:#fff;transform:scale(1.15)}.color-swatch.active{box-shadow:0 0 0 2px #3b82f6}
 
-        /* ===== DRAG & DROP ===== */
-        .drag-over{ border:2px dashed #3b82f6!important; opacity:0.7; transform:scale(0.98); }
-        .dragging{ opacity:0.4; transform:scale(0.95); }
+/* TOGGLE SWITCH */
+.toggle-track{width:44px;height:24px;border-radius:999px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle-thumb{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 
-        /* ===== CLICK BADGE ===== */
-        .click-badge{ position:absolute; top:6px; right:6px; background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); color:#93c5fd; font-size:10px; padding:2px 6px; border-radius:999px; font-weight:600; z-index:5; }
+/* LINK PREVIEW */
+#globalPreviewTooltip{position:fixed;z-index:9000;pointer-events:none;opacity:0;transition:opacity .2s;max-width:220px;border-radius:12px;padding:10px;background:var(--bg2);border:1px solid var(--border);box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:12px}
 
-        /* ===== THEME TOGGLE ===== */
-        .theme-btn{ background:var(--bg3); border:1px solid var(--border); color:var(--text); transition:all 0.2s; }
-        .theme-btn:hover{ opacity:0.8; }
-        .nav-border{ border-color:var(--nav-border); }
-        .modal-overlay{ background:var(--modal-bg)!important; }
+/* BULK SELECT */
+.bulk-checkbox{position:absolute;top:8px;left:8px;z-index:25;width:18px;height:18px;cursor:pointer;accent-color:#3b82f6}
 
-        @keyframes pulse{ 0%,100%{opacity:0.5} 50%{opacity:1} }
+/* MAINTENANCE OVERLAY */
+.maintenance-overlay{position:absolute;inset:0;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);border-radius:1rem;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 
-        /* ===== DESCRIPTION ===== */
-        .desc-text{ color:var(--text2); font-size:0.72rem; line-height:1.3; text-align:center; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+/* ANNOUNCEMENT BANNER */
+#announcementBanner{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;text-align:center;padding:8px 16px;font-size:13px;font-weight:500;position:relative;display:flex;align-items:center;justify-content:center;gap:8px}
 
-        /* ===== SEARCH HINT ===== */
-        .search-hint{ position:absolute; right:12px; top:50%; transform:translateY(-50%); background:var(--bg3); border:1px solid var(--border); color:var(--text2); font-size:11px; padding:2px 7px; border-radius:5px; pointer-events:none; transition:opacity 0.2s; }
+/* LANDING SCREEN */
+#landingScreen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;padding:2rem}
 
-        /* ===== PRIVATE LOCK BADGE ===== */
-        .private-badge{ position:absolute; top:0; left:0; right:0; background:rgba(239,68,68,0.15); border-bottom:1px solid rgba(239,68,68,0.3); color:#fca5a5; font-size:9px; text-align:center; padding:2px 0; font-weight:700; letter-spacing:0.05em; border-radius:1rem 1rem 0 0; }
+/* STAT CARD */
+.stat-card{border-radius:.75rem;padding:.75rem 1rem;text-align:center}
 
-        /* ===== PIN BADGE ===== */
-        .pin-badge{ position:absolute; top:-4px; left:50%; transform:translateX(-50%); background:#7c3aed; color:white; font-size:9px; padding:1px 8px; border-radius:999px; font-weight:700; z-index:20; white-space:nowrap; }
+/* ADMIN PANEL */
+#adminPanel{background:var(--section-bg);border:1px solid var(--border);border-radius:1rem;padding:1rem;margin-bottom:1rem}
 
-        /* ===== CUSTOM CARD COLOR ===== */
-        .card-color-dot{ width:12px; height:12px; border-radius:50%; display:inline-block; border:2px solid rgba(255,255,255,0.3); }
-
-        /* ===== LINK PREVIEW TOOLTIP ===== */
-        .link-preview-tooltip{
-            position:absolute; bottom:calc(100% + 12px); left:50%; transform:translateX(-50%);
-            background:var(--bg2); border:1px solid var(--border);
-            border-radius:12px; padding:10px; width:220px;
-            box-shadow:0 12px 40px rgba(0,0,0,0.5);
-            z-index:100; pointer-events:none;
-            opacity:0; transition:opacity 0.2s;
-            font-size:12px;
-        }
-        .link-preview-tooltip.show{ opacity:1; }
-        .link-preview-img{ width:100%; height:80px; object-fit:cover; border-radius:8px; background:var(--bg3); margin-bottom:6px; }
-
-        /* ===== RECENTLY ADDED SECTION ===== */
-        .section-label{ font-size:0.7rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text2); margin-bottom:0.5rem; display:flex; align-items:center; gap:6px; }
-        .recently-section{ background:var(--section-bg); border:1px solid var(--border); border-radius:1rem; padding:1rem; margin-bottom:1.5rem; }
-
-        /* ===== ANALYTICS MODAL ===== */
-        .analytics-bar-wrap{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
-        .analytics-bar{ height:8px; border-radius:999px; background:linear-gradient(90deg,#3b82f6,#8b5cf6); transition:width 0.6s cubic-bezier(.4,0,.2,1); }
-        .analytics-name{ font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:120px; flex-shrink:0; }
-        .analytics-count{ font-size:11px; color:var(--text2); white-space:nowrap; }
-
-        /* ===== COLOR SWATCHES ===== */
-        .color-swatch{ width:28px; height:28px; border-radius:50%; cursor:pointer; border:3px solid transparent; transition:all 0.15s; flex-shrink:0; }
-        .color-swatch.active, .color-swatch:hover{ border-color:white; transform:scale(1.15); }
-        .color-swatch.active{ box-shadow:0 0 0 2px #3b82f6; }
-
-        /* ===== ADVANCED SEARCH HIGHLIGHT ===== */
-        .search-match{ background:rgba(250,204,21,0.25); border-radius:2px; padding:0 2px; }
-
-        /* ===== LIGHT MODE FIXES ===== */
-        [data-theme="light"] .text-white{ color:#0f172a!important; }
-        [data-theme="light"] .text-gray-400{ color:#64748b!important; }
-        [data-theme="light"] .text-gray-300{ color:#475569!important; }
-        [data-theme="light"] .text-blue-300{ color:#1d4ed8!important; }
-        [data-theme="light"] .bg-gray-800{ background:#f1f5f9!important; }
-        [data-theme="light"] .bg-gray-800\/80{ background:rgba(241,245,249,0.9)!important; }
-        [data-theme="light"] .bg-gray-900{ background:#e2e8f0!important; }
-        [data-theme="light"] .bg-gray-900\/80{ background:rgba(226,232,240,0.9)!important; }
-        [data-theme="light"] .bg-gray-700{ background:#cbd5e1!important; }
-        [data-theme="light"] .border-gray-700{ border-color:#cbd5e1!important; }
-        [data-theme="light"] .border-gray-600{ border-color:#e2e8f0!important; }
-        [data-theme="light"] .text-blue-100{ color:#1e40af!important; }
-        [data-theme="light"] .bg-gray-800.bg-opacity-90{ background:rgba(248,250,252,0.95)!important; }
-    </style>
+/* LIGHT MODE FIXES */
+[data-theme="light"] .text-white{color:#0f172a!important}
+[data-theme="light"] .text-gray-400{color:#64748b!important}
+[data-theme="light"] .text-gray-300{color:#475569!important}
+[data-theme="light"] .bg-gray-800,[data-theme="light"] .bg-gray-800\/80{background:#f1f5f9!important}
+[data-theme="light"] .bg-gray-900,[data-theme="light"] .bg-gray-900\/80{background:#e2e8f0!important}
+[data-theme="light"] .bg-gray-700{background:#cbd5e1!important}
+[data-theme="light"] .border-gray-700{border-color:#cbd5e1!important}
+[data-theme="light"] .border-gray-600{border-color:#e2e8f0!important}
+[data-theme="light"] .text-blue-100{color:#1e40af!important}
+[data-theme="light"] .text-blue-300{color:#1d4ed8!important}
+</style>
 </head>
-<body class="min-h-screen p-3 sm:p-4 md:p-6 lg:max-w-7xl lg:mx-auto relative">
+<body>
 
 <div id="toastContainer"></div>
 
-<!-- ===== NAVBAR ===== -->
-<nav class="flex flex-col md:flex-row justify-between items-center mb-4 sm:mb-6 pb-4 sm:pb-5 border-b nav-border gap-4 mt-2 sm:mt-4">
-    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-wider text-blue-400 w-full md:w-auto text-center md:text-left drop-shadow-lg">
+<!-- ============================
+     LANDING SCREEN (non-admin)
+     ============================ -->
+<div id="landingScreen">
+  <div class="text-center">
+    <div class="text-6xl mb-4">🔗</div>
+    <h1 class="text-4xl font-extrabold text-blue-400 mb-2">LinkHub</h1>
+    <p class="text-gray-400 text-lg">Apne saare important links ek jagah</p>
+  </div>
+  <div class="flex flex-col items-center gap-3 w-full max-w-xs">
+    <button id="landingLoginBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-lg transition flex items-center justify-center gap-3">
+      <i class="fa-solid fa-shield-halved"></i> Admin Login
+    </button>
+    <button id="landingViewBtn" class="w-full bg-transparent border border-gray-600 hover:border-blue-500 text-gray-300 hover:text-white px-8 py-4 rounded-2xl font-medium text-base transition flex items-center justify-center gap-3">
+      <i class="fa-solid fa-eye"></i> Public Links Dekho
+    </button>
+  </div>
+  <p class="text-gray-600 text-xs text-center">Public view mein sirf public links dikhenge</p>
+</div>
+
+<!-- ============================
+     ANNOUNCEMENT BANNER
+     ============================ -->
+<div id="announcementBanner" class="hidden">
+  <i class="fa-solid fa-bullhorn"></i>
+  <span id="announcementText">Welcome to LinkHub!</span>
+  <button id="closeBanner" class="absolute right-3 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 transition"><i class="fa-solid fa-xmark"></i></button>
+</div>
+
+<!-- ============================
+     MAIN APP (hidden until auth resolved)
+     ============================ -->
+<div id="mainApp" class="hidden p-3 sm:p-4 md:p-6 lg:max-w-7xl lg:mx-auto">
+
+  <!-- NAVBAR -->
+  <nav class="flex flex-col md:flex-row justify-between items-center mb-4 pb-4 border-b nav-border gap-4 mt-2 sm:mt-4">
+    <div class="flex items-center gap-3 w-full md:w-auto">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-blue-400 drop-shadow-lg flex items-center gap-2">
         <i class="fa-solid fa-layer-group"></i> LinkHub
-    </h1>
-    
-    <!-- Advanced Search -->
-    <div class="relative w-full md:w-[30rem] order-3 md:order-none">
-        <input type="text" id="searchInput" placeholder="Search name, URL, description... (Press /)"
-            class="w-full px-4 sm:px-5 py-3 pl-10 sm:pl-12 pr-24 rounded-xl theme-input border focus:outline-none shadow-inner transition text-sm sm:text-base">
-        <i class="fa-solid fa-search absolute left-4 top-3.5 sm:top-4 text-gray-400 text-base sm:text-lg"></i>
-        <span class="search-hint" id="searchHint">/</span>
-        <!-- Search filter type -->
-        <select id="searchFilter" class="absolute right-2 top-2 text-xs rounded-lg px-1 py-1.5 theme-input border focus:outline-none" style="width:60px">
-            <option value="all">All</option>
-            <option value="name">Name</option>
-            <option value="url">URL</option>
-            <option value="desc">Desc</option>
-            <option value="tag">Tag</option>
-        </select>
+      </h1>
+      <!-- Admin badge -->
+      <span id="adminBadge" class="hidden text-xs bg-green-500/20 border border-green-500/40 text-green-400 px-2 py-0.5 rounded-full font-bold">ADMIN</span>
     </div>
 
-    <div class="flex flex-wrap sm:flex-nowrap gap-2 sm:gap-3 w-full md:w-auto justify-center md:justify-end">
-        <button id="themeToggle" class="theme-btn flex-none px-3 py-2.5 rounded-xl font-medium transition flex items-center gap-2 text-sm" title="Toggle Theme">
-            <i class="fa-solid fa-moon" id="themeIcon"></i>
-        </button>
-        <button id="analyticsBtn" class="theme-btn flex-none px-3 py-2.5 rounded-xl font-medium transition flex items-center gap-2 text-sm" title="Analytics">
-            <i class="fa-solid fa-chart-bar"></i>
-        </button>
-        <button id="exportBtn" class="theme-btn flex-none px-3 py-2.5 rounded-xl font-medium transition flex items-center gap-2 text-sm" title="Export Backup">
-            <i class="fa-solid fa-download"></i>
-        </button>
-        <button id="addBtn" class="hidden flex-1 sm:flex-none justify-center bg-green-500 hover:bg-green-600 text-white px-4 py-2.5 rounded-xl font-medium transition shadow-lg flex items-center gap-2 text-sm sm:text-base">
-            <i class="fa-solid fa-plus"></i> Add Link
-        </button>
-        <button id="loginBtn" class="flex-1 sm:flex-none justify-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-medium transition shadow-lg flex items-center gap-2 text-sm sm:text-base">
-            <i class="fa-solid fa-user-lock"></i> Login
-        </button>
-        <button id="logoutBtn" class="hidden flex-1 sm:flex-none justify-center bg-red-500 hover:bg-red-600 text-white px-4 py-2.5 rounded-xl font-medium transition shadow-lg flex items-center gap-2 text-sm sm:text-base">
-            <i class="fa-solid fa-right-from-bracket"></i> Logout
-        </button>
+    <div class="relative w-full md:w-96 order-3 md:order-none">
+      <input type="text" id="searchInput" placeholder="Search... (Press /)"
+        class="w-full px-4 py-3 pl-10 pr-20 rounded-xl theme-input border focus:outline-none shadow-inner transition text-sm">
+      <i class="fa-solid fa-search absolute left-3.5 top-3.5 text-gray-400"></i>
+      <span class="search-hint" id="searchHint">/</span>
+      <select id="searchFilter" class="absolute right-2 top-2 text-xs rounded-lg px-1 py-1.5 theme-input border" style="width:56px">
+        <option value="all">All</option><option value="name">Name</option>
+        <option value="url">URL</option><option value="desc">Desc</option><option value="tag">Tag</option>
+      </select>
     </div>
-</nav>
 
-<!-- Category Filters -->
-<div id="categoryFilters" class="flex overflow-x-auto gap-2 sm:gap-3 py-2 mb-2 scrollbar-hide snap-x"></div>
+    <div class="flex flex-wrap gap-2 w-full md:w-auto justify-center md:justify-end">
+      <button id="themeToggle" class="theme-btn px-3 py-2.5 rounded-xl text-sm flex items-center gap-1.5"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+      <button id="analyticsBtn" class="hidden theme-btn px-3 py-2.5 rounded-xl text-sm flex items-center gap-1.5" title="Analytics"><i class="fa-solid fa-chart-bar"></i></button>
+      <!-- ADMIN ONLY buttons -->
+      <button id="exportBtn" class="hidden theme-btn px-3 py-2.5 rounded-xl text-sm flex items-center gap-1.5" title="Export Backup"><i class="fa-solid fa-download"></i></button>
+      <button id="importBtn" class="hidden theme-btn px-3 py-2.5 rounded-xl text-sm flex items-center gap-1.5" title="Import Backup"><i class="fa-solid fa-upload"></i></button>
+      <button id="adminPanelBtn" class="hidden bg-purple-600 hover:bg-purple-500 text-white px-3 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5 transition"><i class="fa-solid fa-screwdriver-wrench"></i><span class="hidden sm:inline">Admin</span></button>
+      <button id="addBtn" class="hidden bg-green-500 hover:bg-green-600 text-white px-4 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5 transition shadow-lg"><i class="fa-solid fa-plus"></i> Add</button>
+      <button id="loginBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5 transition shadow-lg"><i class="fa-solid fa-user-lock"></i> Login</button>
+      <button id="logoutBtn" class="hidden bg-red-500 hover:bg-red-600 text-white px-4 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5 transition"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
+  </nav>
 
-<!-- Recently Added Section -->
-<div id="recentSection" class="recently-section hidden mb-4">
-    <div class="section-label"><i class="fa-solid fa-clock-rotate-left text-blue-400"></i> Recently Added (Last 7 Days)</div>
+  <!-- ============================
+       ADMIN PANEL (collapsible)
+       ============================ -->
+  <div id="adminPanel" class="hidden mb-4 rounded-2xl overflow-hidden" style="border:1px solid rgba(139,92,246,0.2);background:rgba(139,92,246,0.04)">
+    <!-- Panel Header -->
+    <div class="flex items-center justify-between px-4 py-3 border-b" style="border-color:rgba(139,92,246,0.15);background:rgba(139,92,246,0.08)">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-screwdriver-wrench text-purple-400 text-sm"></i>
+        <span class="text-sm font-bold text-purple-300 tracking-wide">Admin Panel</span>
+      </div>
+      <button onclick="document.getElementById('adminPanel').classList.add('hidden')" class="text-gray-500 hover:text-gray-300 transition text-xs flex items-center gap-1">
+        <i class="fa-solid fa-chevron-up"></i>
+      </button>
+    </div>
+
+    <div class="p-4 space-y-4">
+      <!-- STATS ROW -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="adminStatsRow"></div>
+
+      <!-- ROW 1: Maintenance + Announcement -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Maintenance -->
+        <div class="flex items-center justify-between px-4 py-3 rounded-xl" style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.15)">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(239,68,68,0.12)">
+              <i class="fa-solid fa-server text-red-400 text-sm"></i>
+            </div>
+            <div>
+              <div class="text-sm font-semibold" style="color:var(--text)">Maintenance Mode</div>
+              <div class="text-xs text-gray-500" id="maintenanceStatus">Off — site normal hai</div>
+            </div>
+          </div>
+          <div id="maintenanceToggle" class="toggle-track bg-gray-600 cursor-pointer" onclick="toggleMaintenance()">
+            <div id="maintenanceThumb" class="toggle-thumb"></div>
+          </div>
+        </div>
+
+        <!-- Announcement -->
+        <div class="px-4 py-3 rounded-xl" style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.15)">
+          <div class="flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-bullhorn text-purple-400 text-xs"></i>
+            <span class="text-xs font-semibold text-purple-300">Announcement Banner</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="announcementInput" placeholder="Kuch likhna hai users ke liye?" class="flex-1 bg-transparent text-xs outline-none border-b pb-1 min-w-0" style="color:var(--text);border-color:rgba(139,92,246,0.3)">
+            <button onclick="saveAnnouncement()" class="text-[11px] bg-purple-600 hover:bg-purple-500 text-white px-2.5 py-1 rounded-lg transition flex-shrink-0 font-medium">Set</button>
+            <button onclick="clearAnnouncement()" class="text-[11px] bg-gray-700 hover:bg-gray-600 text-white px-2 py-1 rounded-lg transition flex-shrink-0">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 2: Quick Actions -->
+      <div class="flex flex-wrap gap-2">
+        <div class="text-xs font-semibold text-gray-500 w-full mb-0.5 flex items-center gap-1.5"><i class="fa-solid fa-bolt text-yellow-500 text-[10px]"></i> Quick Actions</div>
+        <button id="bulkModeBtn" onclick="toggleBulkMode()" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition" style="background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.2);color:#fb923c">
+          <i class="fa-solid fa-check-double text-xs"></i> Bulk Select
+        </button>
+        <button id="bulkDeleteBtn" class="hidden flex items-center gap-2 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-medium transition">
+          <i class="fa-solid fa-trash text-xs"></i> Delete (<span id="bulkCount">0</span>)
+        </button>
+        <button id="bulkCancelBtn" class="hidden flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-700 hover:bg-gray-600 text-white text-sm transition" onclick="cancelBulkMode()">
+          <i class="fa-solid fa-xmark text-xs"></i> Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Filters -->
+  <div id="categoryFilters" class="flex overflow-x-auto gap-2 py-2 mb-2 scrollbar-hide snap-x"></div>
+
+  <!-- Recently Added -->
+  <div id="recentSection" class="recently-section hidden">
+    <div class="section-label"><i class="fa-solid fa-clock-rotate-left text-blue-400"></i> Recently Added</div>
     <div id="recentLinks" class="flex gap-3 overflow-x-auto scrollbar-hide pb-1"></div>
-</div>
+  </div>
 
-<!-- Loading -->
-<div id="loadingMsg" class="flex flex-col items-center justify-center mt-20 text-gray-400 w-full transition-opacity duration-300">
-    <i class="fa-solid fa-spinner fa-spin text-3xl sm:text-4xl mb-4 text-blue-500" id="spinnerIcon"></i>
-    <p class="text-base sm:text-lg" id="loadingText">Connecting to workspace...</p>
-</div>
+  <!-- Loading -->
+  <div id="loadingMsg" class="flex flex-col items-center justify-center mt-24 text-gray-400">
+    <i class="fa-solid fa-spinner fa-spin text-4xl mb-4 text-blue-500" id="spinnerIcon"></i>
+    <p id="loadingText">Connecting...</p>
+  </div>
 
-<!-- Links Grid -->
-<div id="linksContainer" class="hidden grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-y-8 sm:gap-x-6 relative mt-4 sm:mt-6"></div>
+  <!-- Links Grid -->
+  <div id="linksContainer" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-6 mt-4"></div>
 
-<!-- ===== VIEW MODAL ===== -->
-<div id="viewModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
-    <div class="glass-card rounded-2xl w-full max-w-sm flex flex-col shadow-2xl border border-gray-600 overflow-hidden relative">
-        <div id="modalMaintenanceBadge" class="hidden absolute top-0 left-0 w-full bg-red-600 text-white text-[10px] sm:text-xs text-center py-1 font-bold tracking-widest z-10 animate-pulse">
-            <i class="fa-solid fa-server"></i> SERVER MAINTENANCE
+</div><!-- /mainApp -->
+
+<!-- ============================  MODALS  ============================ -->
+
+<!-- VIEW MODAL -->
+<div id="viewModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-4">
+  <div class="glass-card rounded-2xl w-full max-w-sm flex flex-col shadow-2xl overflow-hidden relative">
+    <div id="modalMaintenanceBadge" class="hidden absolute top-0 left-0 w-full bg-red-600 text-white text-xs text-center py-1 font-bold tracking-widest z-10 animate-pulse"><i class="fa-solid fa-server"></i> MAINTENANCE</div>
+    <div class="p-4 pt-6 border-b border-gray-700 flex justify-between items-center bg-gray-800/90">
+      <div class="flex items-center gap-3">
+        <img id="viewModalLogo" src="" alt="" class="w-10 h-10 object-contain bg-white rounded-lg p-1 shadow">
+        <div>
+          <h2 id="viewModalTitle" class="text-xl font-bold text-white truncate w-48"></h2>
+          <p id="viewModalDesc" class="text-xs text-gray-400 truncate w-48 mt-0.5"></p>
         </div>
-        <div class="p-4 sm:p-5 pt-6 sm:pt-7 border-b border-gray-700 flex justify-between items-center bg-gray-800 bg-opacity-90">
-            <div class="flex items-center gap-3">
-                <img id="viewModalLogo" src="" alt="logo" class="w-10 h-10 object-contain bg-white rounded-lg p-1 shadow">
-                <div>
-                    <h2 id="viewModalTitle" class="text-lg sm:text-xl font-bold text-white truncate w-40 sm:w-48">Website Name</h2>
-                    <p id="viewModalDesc" class="text-xs text-gray-400 truncate w-40 sm:w-48 mt-0.5"></p>
-                </div>
-            </div>
-            <button onclick="closeModal('viewModal')" class="text-gray-400 hover:text-red-400 transition bg-gray-700 hover:bg-gray-600 rounded-full w-8 h-8 flex items-center justify-center">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-        <div class="p-4 sm:p-5 overflow-y-auto max-h-[55vh] space-y-2 sm:space-y-3" id="viewModalLinks"></div>
-        <div class="p-3 sm:p-4 border-t border-gray-700 bg-gray-900 flex justify-center">
-            <a id="viewModalMainLink" href="#" target="_blank"
-               class="w-full text-center px-4 sm:px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition shadow-lg flex justify-center items-center gap-2 text-sm sm:text-base">
-                Open Main Website <i class="fa-solid fa-arrow-up-right-from-square"></i>
-            </a>
-        </div>
+      </div>
+      <button onclick="closeModal('viewModal')" class="text-gray-400 hover:text-red-400 bg-gray-700 hover:bg-gray-600 rounded-full w-8 h-8 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
+    <div class="p-4 overflow-y-auto max-h-64 space-y-2" id="viewModalLinks"></div>
+    <div class="p-3 border-t border-gray-700 bg-gray-900">
+      <a id="viewModalMainLink" href="#" target="_blank"
+         class="w-full text-center px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition flex justify-center items-center gap-2">
+        Open Website <i class="fa-solid fa-arrow-up-right-from-square"></i>
+      </a>
+    </div>
+  </div>
 </div>
 
-<!-- ===== LOGIN MODAL ===== -->
+<!-- LOGIN MODAL -->
 <div id="loginModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-4">
-    <div class="glass-card p-6 sm:p-8 rounded-2xl w-full max-w-sm shadow-2xl">
-        <h2 class="text-xl sm:text-2xl font-bold mb-6 text-center text-white"><i class="fa-solid fa-shield-halved text-blue-400 mr-2"></i>Admin Login</h2>
-        <input type="email" id="email" placeholder="Email Address" class="w-full mb-4 px-4 py-3 rounded-lg theme-input border focus:outline-none transition text-base">
-        <div class="relative mb-6">
-            <input type="password" id="password" placeholder="Password" class="w-full px-4 py-3 pr-12 rounded-lg theme-input border focus:outline-none transition text-base">
-            <button type="button" id="togglePassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-blue-400 transition p-1">
-                <i class="fa-solid fa-eye" id="eyeIcon"></i>
-            </button>
-        </div>
-        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3">
-            <button onclick="closeModal('loginModal')" class="w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-lg bg-gray-700 hover:bg-gray-600 transition font-medium text-base">Cancel</button>
-            <button id="submitLogin" class="w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 transition font-medium shadow-lg text-base">Login</button>
-        </div>
+  <div class="glass-card p-8 rounded-2xl w-full max-w-sm shadow-2xl">
+    <h2 class="text-2xl font-bold mb-6 text-center text-white"><i class="fa-solid fa-shield-halved text-blue-400 mr-2"></i>Admin Login</h2>
+    <input type="email" id="emailInput" placeholder="Email" class="w-full mb-4 px-4 py-3 rounded-lg theme-input border transition text-base">
+    <div class="relative mb-6">
+      <input type="password" id="passwordInput" placeholder="Password" class="w-full px-4 py-3 pr-12 rounded-lg theme-input border transition text-base">
+      <button type="button" id="togglePassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-blue-400 transition p-1"><i class="fa-solid fa-eye" id="eyeIcon"></i></button>
     </div>
+    <div class="flex flex-col-reverse sm:flex-row gap-3">
+      <button onclick="closeModal('loginModal')" class="flex-1 px-5 py-3 rounded-lg bg-gray-700 hover:bg-gray-600 transition font-medium">Cancel</button>
+      <button id="submitLogin" class="flex-1 px-5 py-3 rounded-lg bg-blue-600 hover:bg-blue-500 transition font-bold shadow-lg">Login</button>
+    </div>
+  </div>
 </div>
 
-<!-- ===== ADD/EDIT MODAL ===== -->
-<div id="addModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
-    <div class="glass-card rounded-2xl w-full max-w-lg max-h-[95vh] flex flex-col shadow-2xl">
-        <div class="p-4 sm:p-5 border-b border-gray-700 flex justify-between items-center bg-gray-800 bg-opacity-90 rounded-t-2xl">
-            <h2 id="modalTitle" class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-pen-to-square text-blue-400"></i> Add New Website
-            </h2>
-            <button onclick="closeModal('addModal')" class="text-gray-400 hover:text-red-400 transition bg-gray-700 hover:bg-gray-600 rounded-full w-8 h-8 flex items-center justify-center">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-        
-        <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-3 sm:space-y-4">
-            <div>
-                <label class="block text-sm mb-1 text-gray-400 font-medium">Website Name *</label>
-                <input type="text" id="siteName" class="w-full px-4 py-3 rounded-lg theme-input border focus:outline-none transition text-base">
-            </div>
-            <div>
-                <label class="block text-sm mb-1 text-gray-400 font-medium">Main URL *</label>
-                <input type="url" id="siteUrl" class="w-full px-4 py-3 rounded-lg theme-input border focus:outline-none transition text-base" placeholder="https://example.com">
-            </div>
-            <div>
-                <label class="block text-sm mb-1 text-gray-400 font-medium">Short Description</label>
-                <input type="text" id="siteDesc" class="w-full px-4 py-3 rounded-lg theme-input border focus:outline-none transition text-base" placeholder="What is this website?">
-            </div>
-            <div>
-                <label class="block text-sm mb-1 text-gray-400 font-medium">Category / Tag</label>
-                <input type="text" id="siteCategory" list="categoryOptions" placeholder="e.g. Coding, Govt Website..." class="w-full px-4 py-3 rounded-lg theme-input border focus:outline-none transition text-base">
-                <datalist id="categoryOptions">
-                    <option value="Coding"><option value="Govt Website"><option value="Work"><option value="Entertainment"><option value="Tools">
-                </datalist>
-            </div>
-
-            <!-- Logo with auto-fetch -->
-            <div>
-                <label class="block text-sm mb-1 text-gray-400 font-medium flex justify-between">
-                    <span>Logo Image URL</span>
-                    <button type="button" id="autoLogoBtn" class="text-xs text-blue-400 hover:text-blue-300 transition flex items-center gap-1">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fetch
-                    </button>
-                </label>
-                <div class="flex gap-2 items-center">
-                    <input type="text" id="siteLogo" class="w-full px-4 py-3 rounded-lg theme-input border focus:outline-none transition text-base" placeholder="Optional — or click Auto Fetch">
-                    <img id="logoPreview" src="" alt="" class="hidden w-10 h-10 object-contain bg-white rounded-lg p-1 border border-gray-600 flex-shrink-0">
-                </div>
-                <p id="logoFetchStatus" class="text-xs text-gray-500 mt-1 hidden"></p>
-            </div>
-
-            <!-- 🆕 CUSTOM CARD COLOR -->
-            <div>
-                <label class="block text-sm mb-2 text-gray-400 font-medium">Card Accent Color</label>
-                <div class="flex gap-2 flex-wrap" id="colorSwatches">
-                    <!-- Filled by JS -->
-                </div>
-                <input type="hidden" id="siteColor" value="">
-            </div>
-
-            <!-- 🆕 PRIVATE LINK TOGGLE -->
-            <div class="flex items-center justify-between p-3 rounded-lg bg-gray-900/50 border border-gray-700">
-                <div>
-                    <div class="text-sm font-medium text-white flex items-center gap-2"><i class="fa-solid fa-lock text-red-400"></i> Private Link</div>
-                    <div class="text-xs text-gray-400 mt-0.5">Sirf admin login pe dikhega</div>
-                </div>
-                <button type="button" id="privateToggle" onclick="togglePrivate()"
-                    class="w-12 h-6 rounded-full transition-colors duration-200 bg-gray-600 relative flex-shrink-0" role="switch" aria-checked="false">
-                    <span id="privateThumb" class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"></span>
-                </button>
-            </div>
-
-            <!-- 🆕 PIN TO TOP TOGGLE -->
-            <div class="flex items-center justify-between p-3 rounded-lg bg-gray-900/50 border border-gray-700">
-                <div>
-                    <div class="text-sm font-medium text-white flex items-center gap-2"><i class="fa-solid fa-thumbtack text-purple-400"></i> Pin to Top</div>
-                    <div class="text-xs text-gray-400 mt-0.5">Category ke andar sabse upar rahega</div>
-                </div>
-                <button type="button" id="pinToggle" onclick="togglePin()"
-                    class="w-12 h-6 rounded-full transition-colors duration-200 bg-gray-600 relative flex-shrink-0" role="switch" aria-checked="false">
-                    <span id="pinThumb" class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"></span>
-                </button>
-            </div>
-
-            <div class="pt-3 border-t border-gray-700">
-                <div class="flex justify-between items-center mb-3">
-                    <label class="block text-sm text-blue-300 font-medium">Direct Quick Links</label>
-                    <button id="addMoreSublinkBtn" type="button" class="text-xs bg-gray-700 hover:bg-blue-600 px-3 py-2 rounded-md text-white transition flex items-center shadow">
-                        <i class="fa-solid fa-plus mr-1.5"></i> Add Row
-                    </button>
-                </div>
-                <div id="dynamicSublinksContainer" class="space-y-3"></div>
-            </div>
-        </div>
-        
-        <div class="p-4 sm:p-5 border-t border-gray-700 bg-gray-800 bg-opacity-90 rounded-b-2xl flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3">
-            <button onclick="closeModal('addModal')" class="w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-lg bg-gray-700 hover:bg-gray-600 transition font-medium text-base">Cancel</button>
-            <button id="saveLinkBtn" class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-lg bg-green-500 hover:bg-green-400 text-gray-900 transition font-bold shadow-lg flex justify-center items-center gap-2 text-base">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Save Data
-            </button>
-        </div>
+<!-- ADD/EDIT MODAL -->
+<div id="addModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-3">
+  <div class="glass-card rounded-2xl w-full max-w-lg max-h-[95vh] flex flex-col shadow-2xl">
+    <div class="p-5 border-b border-gray-700 flex justify-between items-center bg-gray-800/90 rounded-t-2xl">
+      <h2 id="modalTitle" class="text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-blue-400"></i> Add Website</h2>
+      <button onclick="closeModal('addModal')" class="text-gray-400 hover:text-red-400 bg-gray-700 rounded-full w-8 h-8 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
+    <div class="p-5 overflow-y-auto flex-1 space-y-4">
+      <div><label class="block text-sm mb-1 text-gray-400 font-medium">Website Name *</label>
+        <input type="text" id="siteName" class="w-full px-4 py-3 rounded-lg theme-input border text-base"></div>
+      <div><label class="block text-sm mb-1 text-gray-400 font-medium">Main URL *</label>
+        <input type="url" id="siteUrl" placeholder="https://example.com" class="w-full px-4 py-3 rounded-lg theme-input border text-base"></div>
+      <div><label class="block text-sm mb-1 text-gray-400 font-medium">Short Description</label>
+        <input type="text" id="siteDesc" placeholder="Kya hai ye website?" class="w-full px-4 py-3 rounded-lg theme-input border text-base"></div>
+      <div><label class="block text-sm mb-1 text-gray-400 font-medium">Category</label>
+        <input type="text" id="siteCategory" list="catOptions" placeholder="e.g. Coding, Govt..." class="w-full px-4 py-3 rounded-lg theme-input border text-base">
+        <datalist id="catOptions"><option value="Coding"><option value="Govt Website"><option value="Work"><option value="Entertainment"><option value="Tools"></datalist></div>
+      <div>
+        <label class="block text-sm mb-1 text-gray-400 font-medium flex justify-between">
+          <span>Logo URL</span>
+          <button type="button" id="autoLogoBtn" class="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fetch</button>
+        </label>
+        <div class="flex gap-2">
+          <input type="text" id="siteLogo" placeholder="Auto fetch ya URL paste karo" class="w-full px-4 py-3 rounded-lg theme-input border text-base">
+          <img id="logoPreview" src="" class="hidden w-11 h-11 object-contain bg-white rounded-lg p-1 border border-gray-600 flex-shrink-0">
+        </div>
+        <p id="logoFetchStatus" class="text-xs mt-1 hidden"></p>
+      </div>
+      <!-- Card Color -->
+      <div><label class="block text-sm mb-2 text-gray-400 font-medium">Card Accent Color</label>
+        <div class="flex gap-2 flex-wrap" id="colorSwatches"></div>
+        <input type="hidden" id="siteColor"></div>
+      <!-- Toggles -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-gray-900/50 border border-gray-700">
+          <div><div class="text-sm font-medium flex items-center gap-1.5"><i class="fa-solid fa-lock text-red-400 text-xs"></i> Private</div>
+            <div class="text-xs text-gray-500">Sirf admin dekhe</div></div>
+          <div id="privateToggle" class="toggle-track bg-gray-600" onclick="togglePrivate()"><div id="privateThumb" class="toggle-thumb"></div></div>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-gray-900/50 border border-gray-700">
+          <div><div class="text-sm font-medium flex items-center gap-1.5"><i class="fa-solid fa-thumbtack text-purple-400 text-xs"></i> Pinned</div>
+            <div class="text-xs text-gray-500">Sabse upar</div></div>
+          <div id="pinToggle" class="toggle-track bg-gray-600" onclick="togglePin()"><div id="pinThumb" class="toggle-thumb"></div></div>
+        </div>
+      </div>
+      <!-- Sublinks -->
+      <div class="pt-3 border-t border-gray-700">
+        <div class="flex justify-between items-center mb-3">
+          <label class="text-sm text-blue-300 font-medium">Quick Links</label>
+          <button id="addMoreSublinkBtn" type="button" class="text-xs bg-gray-700 hover:bg-blue-600 px-3 py-2 rounded-lg text-white transition flex items-center gap-1"><i class="fa-solid fa-plus"></i> Add Row</button>
+        </div>
+        <div id="dynamicSublinksContainer" class="space-y-2"></div>
+      </div>
+    </div>
+    <div class="p-4 border-t border-gray-700 bg-gray-800/90 rounded-b-2xl flex flex-col-reverse sm:flex-row gap-3">
+      <button onclick="closeModal('addModal')" class="flex-1 px-5 py-3 rounded-lg bg-gray-700 hover:bg-gray-600 transition font-medium">Cancel</button>
+      <button id="saveLinkBtn" class="flex-1 px-5 py-3 rounded-lg bg-green-500 hover:bg-green-400 text-gray-900 font-bold flex justify-center items-center gap-2 shadow-lg"><i class="fa-solid fa-cloud-arrow-up"></i> Save</button>
+    </div>
+  </div>
 </div>
 
-<!-- ===== 🆕 ANALYTICS MODAL ===== -->
-<div id="analyticsModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
-    <div class="glass-card rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl">
-        <div class="p-4 sm:p-5 border-b border-gray-700 flex justify-between items-center bg-gray-800 bg-opacity-90 rounded-t-2xl">
-            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-chart-bar text-blue-400"></i> Analytics Dashboard
-            </h2>
-            <button onclick="closeModal('analyticsModal')" class="text-gray-400 hover:text-red-400 transition bg-gray-700 hover:bg-gray-600 rounded-full w-8 h-8 flex items-center justify-center">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-        <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
-            <!-- Stats Row -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="analyticsStats"></div>
-            <!-- Chart -->
-            <div>
-                <div class="section-label"><i class="fa-solid fa-fire text-orange-400"></i> Most Clicked Links</div>
-                <canvas id="analyticsChart" height="160"></canvas>
-            </div>
-            <!-- Top list -->
-            <div>
-                <div class="section-label"><i class="fa-solid fa-ranking-star text-yellow-400"></i> Click Leaderboard</div>
-                <div id="analyticsLeaderboard" class="space-y-2"></div>
-            </div>
-            <!-- Category breakdown -->
-            <div>
-                <div class="section-label"><i class="fa-solid fa-tags text-green-400"></i> Links per Category</div>
-                <div id="analyticsCategoryBreakdown" class="space-y-2"></div>
-            </div>
-        </div>
+<!-- ANALYTICS MODAL -->
+<div id="analyticsModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-3">
+  <div class="glass-card rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl">
+    <div class="p-5 border-b border-gray-700 flex justify-between items-center bg-gray-800/90 rounded-t-2xl">
+      <h2 class="text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-chart-bar text-blue-400"></i> Analytics</h2>
+      <button onclick="closeModal('analyticsModal')" class="text-gray-400 hover:text-red-400 bg-gray-700 rounded-full w-8 h-8 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
+    <div class="p-5 overflow-y-auto flex-1 space-y-5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="analyticsStats"></div>
+      <div><div class="section-label"><i class="fa-solid fa-fire text-orange-400"></i> Most Clicked</div><canvas id="analyticsChart" height="160"></canvas></div>
+      <div><div class="section-label"><i class="fa-solid fa-ranking-star text-yellow-400"></i> Leaderboard</div><div id="analyticsLeaderboard" class="space-y-2"></div></div>
+      <div><div class="section-label"><i class="fa-solid fa-tags text-green-400"></i> By Category</div><div id="analyticsCategoryBreakdown" class="space-y-2"></div></div>
+    </div>
+  </div>
 </div>
 
-<!-- ===== LINK PREVIEW TOOLTIP (global) ===== -->
-<div id="globalPreviewTooltip" class="link-preview-tooltip" style="position:fixed;z-index:9000;pointer-events:none;opacity:0;transition:opacity 0.2s;max-width:220px;border-radius:12px;padding:10px;background:var(--bg2);border:1px solid var(--border);box-shadow:0 12px 40px rgba(0,0,0,0.5);">
-    <div id="previewFavicon" style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
-        <img id="previewFaviconImg" src="" style="width:16px;height:16px;object-fit:contain;" alt="">
-        <span id="previewSiteName" style="font-size:11px;font-weight:700;color:var(--text);"></span>
+<!-- IMPORT MODAL -->
+<div id="importModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-4">
+  <div class="glass-card p-6 rounded-2xl w-full max-w-md shadow-2xl">
+    <div class="flex justify-between items-center mb-5">
+      <h2 class="text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-upload text-green-400"></i> Import Backup</h2>
+      <button onclick="closeModal('importModal')" class="text-gray-400 hover:text-red-400 bg-gray-700 rounded-full w-8 h-8 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    <div id="previewDesc" style="font-size:11px;color:var(--text2);line-height:1.4;margin-bottom:6px;"></div>
-    <div id="previewUrl" style="font-size:10px;color:#3b82f6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
-    <div id="previewClicks" style="font-size:10px;color:var(--text2);margin-top:4px;"></div>
+    <div id="importDropZone" class="border-2 border-dashed border-gray-600 hover:border-blue-500 rounded-xl p-8 text-center cursor-pointer transition mb-4" onclick="document.getElementById('importFileInput').click()">
+      <i class="fa-solid fa-file-import text-4xl text-gray-500 mb-3"></i>
+      <p class="text-gray-400 text-sm">JSON backup file yahan drop karo<br>ya click karke select karo</p>
+      <input type="file" id="importFileInput" accept=".json" class="hidden">
+    </div>
+    <div id="importPreview" class="hidden bg-gray-900/50 rounded-xl p-4 mb-4 text-sm space-y-1"></div>
+    <div class="flex gap-3">
+      <button onclick="closeModal('importModal')" class="flex-1 px-4 py-3 rounded-lg bg-gray-700 hover:bg-gray-600 transition">Cancel</button>
+      <button id="confirmImportBtn" class="hidden flex-1 px-4 py-3 rounded-lg bg-green-500 hover:bg-green-400 text-gray-900 font-bold transition">Import</button>
+    </div>
+  </div>
 </div>
+
+<!-- LINK PREVIEW TOOLTIP -->
+<div id="globalPreviewTooltip">
+  <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+    <img id="previewFaviconImg" src="" style="width:16px;height:16px;object-fit:contain">
+    <span id="previewSiteName" style="font-size:11px;font-weight:700;color:var(--text)"></span>
+  </div>
+  <div id="previewDesc" style="font-size:11px;color:var(--text2);line-height:1.4;margin-bottom:5px"></div>
+  <div id="previewUrl" style="font-size:10px;color:#3b82f6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+  <div id="previewClicks" style="font-size:10px;color:var(--text2);margin-top:3px"></div>
+</div>
+
+<input type="file" id="importFileInput2" accept=".json" class="hidden">
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { getDatabase, ref, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+import { getDatabase, ref, push, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyDNqZanl39q1wZdWBozONmtG-aWY-4vgCg",
-    authDomain: "useful-4d6ac.firebaseapp.com",
-    databaseURL: "https://useful-4d6ac-default-rtdb.firebaseio.com",
-    projectId: "useful-4d6ac",
-    storageBucket: "useful-4d6ac.firebasestorage.app",
-    messagingSenderId: "277397818455",
-    appId: "1:277397818455:web:736d9ee493b04c488fa712"
+  apiKey:"AIzaSyDNqZanl39q1wZdWBozONmtG-aWY-4vgCg",
+  authDomain:"useful-4d6ac.firebaseapp.com",
+  databaseURL:"https://useful-4d6ac-default-rtdb.firebaseio.com",
+  projectId:"useful-4d6ac",
+  storageBucket:"useful-4d6ac.firebasestorage.app",
+  messagingSenderId:"277397818455",
+  appId:"1:277397818455:web:736d9ee493b04c488fa712"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-let isAdmin = false;
-let allLinksData = [];
-let editingId = null;
-let activeCategory = 'All';
-let isPrivate = false;
-let isPinned = false;
-let selectedColor = '';
-let analyticsChartInstance = null;
+let isAdmin = false, allLinksData = [], editingId = null, activeCategory = 'All';
+let isPrivate = false, isPinned = false, selectedColor = '';
+let bulkMode = false, bulkSelected = new Set();
+let maintenanceMode = false, analyticsChartInstance = null;
+let importData = null;
 
 const sublinksContainer = document.getElementById('dynamicSublinksContainer');
 const searchInput = document.getElementById('searchInput');
 const searchFilter = document.getElementById('searchFilter');
 const loadingMsg = document.getElementById('loadingMsg');
 const linksContainer = document.getElementById('linksContainer');
-const categoryFiltersContainer = document.getElementById('categoryFilters');
-const logoPreview = document.getElementById('logoPreview');
-const logoFetchStatus = document.getElementById('logoFetchStatus');
-const siteLogoInput = document.getElementById('siteLogo');
+const catFilters = document.getElementById('categoryFilters');
 
-// =============================================
-// CARD COLORS
-// =============================================
-const CARD_COLORS = [
-    { name:'None', value:'', bg:'#334155' },
-    { name:'Blue', value:'#3b82f6', bg:'#3b82f6' },
-    { name:'Purple', value:'#8b5cf6', bg:'#8b5cf6' },
-    { name:'Green', value:'#22c55e', bg:'#22c55e' },
-    { name:'Red', value:'#ef4444', bg:'#ef4444' },
-    { name:'Orange', value:'#f97316', bg:'#f97316' },
-    { name:'Pink', value:'#ec4899', bg:'#ec4899' },
-    { name:'Yellow', value:'#eab308', bg:'#eab308' },
-    { name:'Cyan', value:'#06b6d4', bg:'#06b6d4' },
-];
-
-function buildColorSwatches(currentColor = '') {
-    const container = document.getElementById('colorSwatches');
-    container.innerHTML = '';
-    CARD_COLORS.forEach(c => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `color-swatch ${currentColor === c.value ? 'active' : ''}`;
-        btn.style.background = c.bg;
-        btn.title = c.name;
-        if (c.value === '') btn.innerHTML = '<i class="fa-solid fa-ban text-gray-400 text-xs" style="margin:auto;display:block;text-align:center;line-height:22px;"></i>';
-        btn.onclick = () => {
-            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
-            btn.classList.add('active');
-            selectedColor = c.value;
-            document.getElementById('siteColor').value = c.value;
-        };
-        container.appendChild(btn);
-    });
-    selectedColor = currentColor;
-    document.getElementById('siteColor').value = currentColor;
-}
-
-// =============================================
-// TOGGLE HELPERS
-// =============================================
-window.togglePrivate = () => {
-    isPrivate = !isPrivate;
-    const btn = document.getElementById('privateToggle');
-    const thumb = document.getElementById('privateThumb');
-    btn.style.background = isPrivate ? '#dc2626' : '#4b5563';
-    thumb.style.transform = isPrivate ? 'translateX(24px)' : 'translateX(0)';
-};
-window.togglePin = () => {
-    isPinned = !isPinned;
-    const btn = document.getElementById('pinToggle');
-    const thumb = document.getElementById('pinThumb');
-    btn.style.background = isPinned ? '#7c3aed' : '#4b5563';
-    thumb.style.transform = isPinned ? 'translateX(24px)' : 'translateX(0)';
-};
-function setPrivate(val) {
-    isPrivate = val;
-    const btn = document.getElementById('privateToggle');
-    const thumb = document.getElementById('privateThumb');
-    btn.style.background = val ? '#dc2626' : '#4b5563';
-    thumb.style.transform = val ? 'translateX(24px)' : 'translateX(0)';
-}
-function setPin(val) {
-    isPinned = val;
-    const btn = document.getElementById('pinToggle');
-    const thumb = document.getElementById('pinThumb');
-    btn.style.background = val ? '#7c3aed' : '#4b5563';
-    thumb.style.transform = val ? 'translateX(24px)' : 'translateX(0)';
-}
-
-// =============================================
-// TOAST
-// =============================================
-window.showToast = (message, type = 'info') => {
-    const container = document.getElementById('toastContainer');
-    const icons = { success:'fa-check-circle', error:'fa-circle-xmark', info:'fa-circle-info', warning:'fa-triangle-exclamation' };
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${message}</span>`;
-    container.appendChild(toast);
-    setTimeout(() => toast.remove(), 3200);
+// ── TOAST ──
+window.showToast = (msg, type='info') => {
+  const icons={success:'fa-check-circle',error:'fa-circle-xmark',info:'fa-circle-info',warning:'fa-triangle-exclamation'};
+  const t=document.createElement('div'); t.className=`toast ${type}`;
+  t.innerHTML=`<i class="fa-solid ${icons[type]}"></i><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(()=>t.remove(),3200);
 };
 
-// =============================================
-// THEME
-// =============================================
-let currentTheme = localStorage.getItem('linkHubTheme') || 'dark';
-function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    document.getElementById('themeIcon').className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-    localStorage.setItem('linkHubTheme', theme);
-    currentTheme = theme;
-    if (analyticsChartInstance) { analyticsChartInstance.destroy(); analyticsChartInstance = null; }
+// ── THEME ──
+let currentTheme = localStorage.getItem('lhTheme')||'dark';
+function applyTheme(th){
+  document.documentElement.setAttribute('data-theme',th);
+  document.getElementById('themeIcon').className=th==='dark'?'fa-solid fa-sun':'fa-solid fa-moon';
+  localStorage.setItem('lhTheme',th); currentTheme=th;
+  if(analyticsChartInstance){analyticsChartInstance.destroy();analyticsChartInstance=null;}
 }
 applyTheme(currentTheme);
-document.getElementById('themeToggle').addEventListener('click', () => {
-    applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
-    showToast(`${currentTheme === 'dark' ? 'Dark' : 'Light'} mode on`, 'info');
+document.getElementById('themeToggle').onclick=()=>{applyTheme(currentTheme==='dark'?'light':'dark');};
+
+// ── KEYBOARD SHORTCUTS ──
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement!==searchInput&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();searchInput.focus();searchInput.select();}
+  if(e.key==='Escape')['viewModal','loginModal','addModal','analyticsModal','importModal'].forEach(id=>{if(!document.getElementById(id).classList.contains('hidden'))closeModal(id);});
+});
+searchInput.addEventListener('focus',()=>document.getElementById('searchHint').style.opacity='0');
+searchInput.addEventListener('blur',()=>document.getElementById('searchHint').style.opacity='1');
+
+// ── PASSWORD TOGGLE ──
+document.getElementById('togglePassword').onclick=()=>{
+  const i=document.getElementById('passwordInput'),e=document.getElementById('eyeIcon');
+  i.type=i.type==='password'?'text':'password';
+  e.className=i.type==='password'?'fa-solid fa-eye':'fa-solid fa-eye-slash';
+};
+
+// ── MODAL HELPERS ──
+window.closeModal=(id)=>{
+  document.getElementById(id).classList.add('hidden');
+  document.body.style.overflow='';
+  if(id==='addModal'){editingId=null;document.getElementById('logoPreview').classList.add('hidden');document.getElementById('logoFetchStatus').classList.add('hidden');document.getElementById('autoLogoBtn').innerHTML='<i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fetch';}
+  if(id==='importModal'){importData=null;document.getElementById('importPreview').classList.add('hidden');document.getElementById('confirmImportBtn').classList.add('hidden');}
+};
+window.openModal=(id)=>{document.getElementById(id).classList.remove('hidden');document.body.style.overflow='hidden';};
+['viewModal','loginModal','addModal','analyticsModal','importModal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{if(e.target===document.getElementById(id))closeModal(id);});
 });
 
-// =============================================
-// KEYBOARD SHORTCUTS
-// =============================================
-document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && document.activeElement !== searchInput && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) {
-        e.preventDefault(); searchInput.focus(); searchInput.select();
+// ── LANDING SCREEN ──
+document.getElementById('landingLoginBtn').onclick=()=>{
+  document.getElementById('landingScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+  openModal('loginModal');
+};
+document.getElementById('landingViewBtn').onclick=()=>{
+  document.getElementById('landingScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+};
+
+// ── AUTH ──
+onAuthStateChanged(auth,user=>{
+  isAdmin=!!user;
+  // If Firebase confirms auth, hide landing
+  if(document.getElementById('landingScreen')&&!document.getElementById('landingScreen').classList.contains('hidden')){
+    document.getElementById('landingScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+  }
+  document.getElementById('loginBtn').classList.toggle('hidden',isAdmin);
+  document.getElementById('logoutBtn').classList.toggle('hidden',!isAdmin);
+  document.getElementById('addBtn').classList.toggle('hidden',!isAdmin);
+  document.getElementById('exportBtn').classList.toggle('hidden',!isAdmin);
+  document.getElementById('importBtn').classList.toggle('hidden',!isAdmin);
+  document.getElementById('adminPanelBtn').classList.toggle('hidden',!isAdmin);
+  document.getElementById('adminBadge').classList.toggle('hidden',!isAdmin);
+  document.getElementById('analyticsBtn').classList.toggle('hidden',!isAdmin);
+  if(!isAdmin){document.getElementById('adminPanel').classList.add('hidden');}
+  if(isAdmin) showToast('Admin logged in ✓','success');
+  updateAdminStats();
+  renderCategoryFilters(); renderLinks(); renderRecentSection();
+});
+document.getElementById('loginBtn').onclick=()=>openModal('loginModal');
+document.getElementById('logoutBtn').onclick=async()=>{await signOut(auth);showToast('Logged out','info');bulkMode=false;bulkSelected.clear();};
+document.getElementById('submitLogin').onclick=async()=>{
+  const btn=document.getElementById('submitLogin');btn.textContent='...';btn.disabled=true;
+  try{await signInWithEmailAndPassword(auth,document.getElementById('emailInput').value,document.getElementById('passwordInput').value);closeModal('loginModal');}
+  catch(e){showToast('Login failed: '+e.message,'error');}
+  finally{btn.textContent='Login';btn.disabled=false;}
+};
+
+// ── ADMIN PANEL TOGGLE ──
+document.getElementById('adminPanelBtn').onclick=()=>{
+  const p=document.getElementById('adminPanel');
+  p.classList.toggle('hidden');
+  if(!p.classList.contains('hidden')) updateAdminStats();
+};
+
+// ── ADMIN STATS ──
+function updateAdminStats(){
+  if(!isAdmin) return;
+  const total=allLinksData.length;
+  const pub=allLinksData.filter(d=>!d.isPrivate).length;
+  const priv=allLinksData.filter(d=>d.isPrivate).length;
+  const totalClicks=allLinksData.reduce((s,d)=>s+(d.clickCount||0),0);
+  const starred=allLinksData.filter(d=>d.isStarred).length;
+  const today=new Date();today.setHours(0,0,0,0);
+  const addedToday=allLinksData.filter(d=>d.createdAt&&d.createdAt>today.getTime()).length;
+  document.getElementById('adminStatsRow').innerHTML=`
+    ${adminStatCard('fa-link','Total',total,'#3b82f6')}
+    ${adminStatCard('fa-eye','Public',pub,'#22c55e')}
+    ${adminStatCard('fa-lock','Private',priv,'#ef4444')}
+    ${adminStatCard('fa-arrow-pointer','Clicks',totalClicks,'#8b5cf6')}
+  `;
+}
+function adminStatCard(icon,label,val,color){
+  return `<div class="stat-card" style="background:${color}15;border:1px solid ${color}30">
+    <i class="fa-solid ${icon} text-lg mb-1" style="color:${color}"></i>
+    <div class="text-xl font-black" style="color:${color}">${val}</div>
+    <div class="text-xs text-gray-400">${label}</div>
+  </div>`;
+}
+
+// ── MAINTENANCE MODE ──
+window.toggleMaintenance=()=>{
+  maintenanceMode=!maintenanceMode;
+  const t=document.getElementById('maintenanceToggle'),th=document.getElementById('maintenanceThumb');
+  t.style.background=maintenanceMode?'#dc2626':'#4b5563';
+  th.style.transform=maintenanceMode?'translateX(20px)':'translateX(0)';
+  const statusEl=document.getElementById('maintenanceStatus');
+  if(statusEl)statusEl.textContent=maintenanceMode?'🔴 On — cards pe warning dikh raha hai':'Off — site normal hai';
+  showToast(maintenanceMode?'🔴 Maintenance ON':'🟢 Maintenance OFF',maintenanceMode?'warning':'success');
+  renderLinks();
+};
+
+// ── ANNOUNCEMENT ──
+window.saveAnnouncement=()=>{
+  const text=document.getElementById('announcementInput').value.trim();
+  if(!text){showToast('Kuch likhna padega!','warning');return;}
+  document.getElementById('announcementText').textContent=text;
+  document.getElementById('announcementBanner').classList.remove('hidden');
+  localStorage.setItem('lhAnnouncement',text);
+  showToast('Announcement set ho gaya!','success');
+};
+window.clearAnnouncement=()=>{
+  document.getElementById('announcementBanner').classList.add('hidden');
+  localStorage.removeItem('lhAnnouncement');
+  document.getElementById('announcementInput').value='';
+  showToast('Announcement hata diya','info');
+};
+document.getElementById('closeBanner').onclick=()=>{
+  document.getElementById('announcementBanner').classList.add('hidden');
+};
+// Load saved announcement
+const savedAnn=localStorage.getItem('lhAnnouncement');
+if(savedAnn){
+  document.getElementById('announcementText').textContent=savedAnn;
+  document.getElementById('announcementBanner').classList.remove('hidden');
+  document.getElementById('announcementInput').value=savedAnn;
+}
+
+// ── BULK MODE ──
+window.toggleBulkMode=()=>{
+  bulkMode=!bulkMode; bulkSelected.clear();
+  document.getElementById('bulkModeBtn').classList.toggle('hidden',bulkMode);
+  document.getElementById('bulkDeleteBtn').classList.toggle('hidden',!bulkMode);
+  document.getElementById('bulkCancelBtn').classList.toggle('hidden',!bulkMode);
+  document.getElementById('bulkCount').textContent='0';
+  showToast(bulkMode?'Bulk mode on — cards select karo':'Bulk mode off','info');
+  renderLinks();
+};
+window.cancelBulkMode=()=>{bulkMode=false;bulkSelected.clear();document.getElementById('bulkModeBtn').classList.remove('hidden');document.getElementById('bulkDeleteBtn').classList.add('hidden');document.getElementById('bulkCancelBtn').classList.add('hidden');renderLinks();};
+document.getElementById('bulkDeleteBtn').onclick=async()=>{
+  if(!bulkSelected.size){showToast('Koi card select nahi','warning');return;}
+  if(!confirm(`${bulkSelected.size} links permanently delete karna chahte ho?`))return;
+  let done=0;
+  for(const id of bulkSelected){try{await remove(ref(db,'websites/'+id));done++;}catch(e){}}
+  showToast(`${done} links delete ho gaye`,'success');
+  cancelBulkMode();
+};
+
+// ── EXPORT ──
+document.getElementById('exportBtn').onclick=()=>{
+  if(!allLinksData.length){showToast('Koi data nahi','warning');return;}
+  const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),links:allLinksData},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`LinkHub_Backup_${new Date().toLocaleDateString('en-IN').replace(/\//g,'-')}.json`;
+  a.click();showToast(`${allLinksData.length} links exported!`,'success');
+};
+
+// ── IMPORT ──
+document.getElementById('importBtn').onclick=()=>openModal('importModal');
+document.getElementById('importDropZone').addEventListener('dragover',e=>{e.preventDefault();e.currentTarget.style.borderColor='#3b82f6';});
+document.getElementById('importDropZone').addEventListener('dragleave',e=>{e.currentTarget.style.borderColor='';});
+document.getElementById('importDropZone').addEventListener('drop',e=>{e.preventDefault();e.currentTarget.style.borderColor='';handleImportFile(e.dataTransfer.files[0]);});
+document.getElementById('importFileInput').onchange=e=>handleImportFile(e.target.files[0]);
+
+function handleImportFile(file){
+  if(!file||!file.name.endsWith('.json')){showToast('Sirf JSON file valid hai','error');return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const parsed=JSON.parse(e.target.result);
+      const links=parsed.links||parsed;
+      if(!Array.isArray(links))throw new Error('Invalid format');
+      importData=links;
+      document.getElementById('importPreview').classList.remove('hidden');
+      document.getElementById('importPreview').innerHTML=`
+        <div class="text-green-400 font-bold mb-2"><i class="fa-solid fa-check mr-1"></i>${links.length} links ready to import</div>
+        ${links.slice(0,5).map(l=>`<div class="text-gray-400 text-xs truncate">• ${l.name||'Unknown'} — ${l.mainUrl||''}</div>`).join('')}
+        ${links.length>5?`<div class="text-gray-500 text-xs">...aur ${links.length-5} aur</div>`:''}`;
+      document.getElementById('confirmImportBtn').classList.remove('hidden');
+    }catch(err){showToast('Invalid backup file: '+err.message,'error');}
+  };
+  reader.readAsText(file);
+}
+document.getElementById('confirmImportBtn').onclick=async()=>{
+  if(!importData)return;
+  let added=0,skipped=0;
+  for(const link of importData){
+    try{
+      const {id,...data}=link;
+      await push(ref(db,'websites'),{...data,createdAt:Date.now()});
+      added++;
+    }catch(e){skipped++;}
+  }
+  showToast(`${added} links import ho gaye!${skipped>0?` (${skipped} skip)`:''}`, 'success');
+  closeModal('importModal');
+};
+
+// ── AUTO LOGO ──
+function showLogoPreview(url){const lp=document.getElementById('logoPreview');if(!url){lp.classList.add('hidden');return;}lp.src=url;lp.classList.remove('hidden');lp.onerror=()=>lp.classList.add('hidden');}
+document.getElementById('siteLogo').addEventListener('input',e=>showLogoPreview(e.target.value.trim()));
+document.getElementById('autoLogoBtn').onclick=()=>{
+  const url=document.getElementById('siteUrl').value.trim();
+  if(!url){showToast('Pehle URL dalo','warning');return;}
+  let domain;try{domain=new URL(url).hostname.replace('www.','');}catch{showToast('Invalid URL','error');return;}
+  const btn=document.getElementById('autoLogoBtn');
+  btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>';
+  const clearbit=`https://logo.clearbit.com/${domain}`;
+  const gfav=`https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
+  const img=new Image();
+  img.onload=()=>{document.getElementById('siteLogo').value=clearbit;showLogoPreview(clearbit);showToast('Logo fetch ho gaya!','success');btn.innerHTML='<i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fetch';};
+  img.onerror=()=>{document.getElementById('siteLogo').value=gfav;showLogoPreview(gfav);showToast('Favicon mila','info');btn.innerHTML='<i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fetch';};
+  img.src=clearbit;
+};
+
+// ── CLICK TRACKING ──
+window.trackClick=async(id)=>{
+  const item=allLinksData.find(l=>l.id===id);
+  if(item)try{await update(ref(db,'websites/'+id),{clickCount:(item.clickCount||0)+1});}catch(e){}
+};
+
+// ── HANDLE IMG ERROR ──
+window.handleImageError=(img,cardId)=>{
+  img.onerror=null;img.src='https://ui-avatars.com/api/?name=?&background=ef4444&color=fff&size=64';
+  const b=document.getElementById(`status-${cardId}`);
+  if(b)b.innerHTML=`<div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-red-600 text-white text-[9px] font-bold px-3 py-1 rounded-full animate-pulse z-20 whitespace-nowrap"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Error</div>`;
+  const w=document.getElementById(`cw-${cardId}`);if(w)w.classList.add('grayscale','opacity-70');
+};
+document.getElementById('viewModalLogo').onerror=function(){this.onerror=null;this.src='https://ui-avatars.com/api/?name=?&background=ef4444&color=fff&size=64';document.getElementById('modalMaintenanceBadge').classList.remove('hidden');};
+
+// ── STAR / EDIT / DELETE ──
+window.toggleStar=async id=>{const item=allLinksData.find(l=>l.id===id);if(item){try{await update(ref(db,'websites/'+id),{isStarred:!item.isStarred});showToast(item.isStarred?'Star removed':'Starred! ⭐',item.isStarred?'info':'success');}catch(e){showToast(e.message,'error');}}};
+window.deleteLink=async id=>{const item=allLinksData.find(l=>l.id===id);if(confirm(`"${item?.name}" delete karna chahte ho?`)){try{await remove(ref(db,'websites/'+id));showToast('Deleted','info');}catch(e){showToast(e.message,'error');}}};
+
+// ── COLOR SWATCHES ──
+const COLORS=[{v:'',bg:'#334155',n:'None'},{v:'#3b82f6',bg:'#3b82f6',n:'Blue'},{v:'#8b5cf6',bg:'#8b5cf6',n:'Purple'},{v:'#22c55e',bg:'#22c55e',n:'Green'},{v:'#ef4444',bg:'#ef4444',n:'Red'},{v:'#f97316',bg:'#f97316',n:'Orange'},{v:'#ec4899',bg:'#ec4899',n:'Pink'},{v:'#eab308',bg:'#eab308',n:'Yellow'},{v:'#06b6d4',bg:'#06b6d4',n:'Cyan'}];
+function buildColorSwatches(cur=''){
+  const c=document.getElementById('colorSwatches');c.innerHTML='';
+  COLORS.forEach(col=>{
+    const btn=document.createElement('button');btn.type='button';btn.className=`color-swatch${cur===col.v?' active':''}`;
+    btn.style.background=col.bg;btn.title=col.n;
+    if(!col.v)btn.innerHTML='<i class="fa-solid fa-ban text-gray-400 text-xs" style="line-height:20px;display:block;text-align:center"></i>';
+    btn.onclick=()=>{document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('active'));btn.classList.add('active');selectedColor=col.v;document.getElementById('siteColor').value=col.v;};
+    c.appendChild(btn);
+  });
+  selectedColor=cur;document.getElementById('siteColor').value=cur;
+}
+
+// ── TOGGLE HELPERS ──
+function setToggle(id,thumbId,val,onColor){
+  const t=document.getElementById(id),th=document.getElementById(thumbId);
+  t.style.background=val?onColor:'#4b5563';th.style.transform=val?'translateX(20px)':'translateX(0)';
+}
+window.togglePrivate=()=>{isPrivate=!isPrivate;setToggle('privateToggle','privateThumb',isPrivate,'#dc2626');};
+window.togglePin=()=>{isPinned=!isPinned;setToggle('pinToggle','pinThumb',isPinned,'#7c3aed');};
+
+// ── SUBLINK ROW ──
+function createSublinkRow(name='',url=''){
+  const r=document.createElement('div');r.className='flex gap-2 items-center bg-gray-900/80 p-2 rounded-lg border border-gray-700';
+  r.innerHTML=`<input type="text" placeholder="Link Name" value="${name}" class="sublink-name w-1/3 px-3 py-2 rounded-lg theme-input border text-sm"><input type="url" placeholder="URL" value="${url}" class="sublink-url flex-1 px-3 py-2 rounded-lg theme-input border text-sm"><button type="button" class="text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 p-2 rounded-lg transition"><i class="fa-solid fa-trash-can"></i></button>`;
+  r.querySelector('button').onclick=()=>r.remove();
+  sublinksContainer.appendChild(r);
+}
+document.getElementById('addMoreSublinkBtn').onclick=()=>createSublinkRow();
+
+// ── ADD BUTTON ──
+document.getElementById('addBtn').onclick=()=>{
+  editingId=null;isPrivate=false;isPinned=false;
+  document.getElementById('modalTitle').innerHTML='<i class="fa-solid fa-pen-to-square text-blue-400"></i> Add Website';
+  ['siteName','siteUrl','siteDesc','siteCategory','siteLogo'].forEach(id=>document.getElementById(id).value='');
+  setToggle('privateToggle','privateThumb',false,'#dc2626');setToggle('pinToggle','pinThumb',false,'#7c3aed');
+  buildColorSwatches('');sublinksContainer.innerHTML='';createSublinkRow();
+  openModal('addModal');
+};
+
+// ── EDIT ──
+window.editLink=id=>{
+  const item=allLinksData.find(l=>l.id===id);if(!item)return;
+  editingId=id;isPrivate=!!item.isPrivate;isPinned=!!item.isPinned;
+  document.getElementById('modalTitle').innerHTML='<i class="fa-solid fa-pen-to-square text-blue-400"></i> Edit Website';
+  document.getElementById('siteName').value=item.name||'';
+  document.getElementById('siteUrl').value=item.mainUrl||'';
+  document.getElementById('siteDesc').value=item.description||'';
+  document.getElementById('siteCategory').value=item.category||'';
+  document.getElementById('siteLogo').value=item.logo||'';
+  showLogoPreview(item.logo||'');
+  setToggle('privateToggle','privateThumb',isPrivate,'#dc2626');
+  setToggle('pinToggle','pinThumb',isPinned,'#7c3aed');
+  buildColorSwatches(item.cardColor||'');
+  sublinksContainer.innerHTML='';
+  if(item.sublinks?.length)item.sublinks.forEach(l=>createSublinkRow(l.name,l.url));else createSublinkRow();
+  openModal('addModal');
+};
+
+// ── SAVE ──
+document.getElementById('saveLinkBtn').onclick=async()=>{
+  const btn=document.getElementById('saveLinkBtn');btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>';btn.disabled=true;
+  const name=document.getElementById('siteName').value.trim();
+  const url=document.getElementById('siteUrl').value.trim();
+  if(!name||!url){showToast('Name aur URL zaroori hain!','error');btn.innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> Save';btn.disabled=false;return;}
+  const logo=document.getElementById('siteLogo').value.trim();
+  const category=document.getElementById('siteCategory').value.trim()||'Other';
+  const description=document.getElementById('siteDesc').value.trim();
+  const cardColor=document.getElementById('siteColor').value||'';
+  const sublinks=[...sublinksContainer.children].reduce((acc,r)=>{const n=r.querySelector('.sublink-name').value.trim(),u=r.querySelector('.sublink-url').value.trim();if(n&&u)acc.push({name:n,url:u});return acc;},[]);
+  try{
+    if(editingId){
+      const ex=allLinksData.find(i=>i.id===editingId);
+      await update(ref(db,'websites/'+editingId),{name,mainUrl:url,logo,category,description,sublinks,cardColor,isPrivate,isPinned,isStarred:!!ex?.isStarred,clickCount:ex?.clickCount||0});
+      showToast(`"${name}" updated!`,'success');
+    }else{
+      await push(ref(db,'websites'),{name,mainUrl:url,logo,category,description,sublinks,cardColor,isPrivate,isPinned,isStarred:false,clickCount:0,createdAt:Date.now()});
+      showToast(`"${name}" added!`,'success');
     }
-    if (e.key === 'Escape') ['viewModal','loginModal','addModal','analyticsModal'].forEach(id => {
-        if (!document.getElementById(id).classList.contains('hidden')) closeModal(id);
-    });
-});
-searchInput.addEventListener('focus', () => document.getElementById('searchHint').style.opacity='0');
-searchInput.addEventListener('blur', () => document.getElementById('searchHint').style.opacity='1');
-
-// =============================================
-// SHOW/HIDE PASSWORD
-// =============================================
-document.getElementById('togglePassword').addEventListener('click', () => {
-    const pwInput = document.getElementById('password');
-    const eyeIcon = document.getElementById('eyeIcon');
-    pwInput.type = pwInput.type === 'password' ? 'text' : 'password';
-    eyeIcon.className = pwInput.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
-});
-
-// =============================================
-// AUTO LOGO FETCH
-// =============================================
-function showLogoPreview(url) {
-    if (!url) { logoPreview.classList.add('hidden'); return; }
-    logoPreview.src = url; logoPreview.classList.remove('hidden');
-    logoPreview.onerror = () => logoPreview.classList.add('hidden');
-}
-siteLogoInput.addEventListener('input', () => showLogoPreview(siteLogoInput.value.trim()));
-
-document.getElementById('autoLogoBtn').addEventListener('click', () => {
-    const url = document.getElementById('siteUrl').value.trim();
-    if (!url) { showToast('Pehle Main URL dalo!', 'warning'); return; }
-    let domain;
-    try { domain = new URL(url).hostname.replace('www.',''); } catch { showToast('Valid URL nahi hai','error'); return; }
-    logoFetchStatus.classList.remove('hidden');
-    logoFetchStatus.textContent = '⏳ Logo fetch ho raha hai...';
-    document.getElementById('autoLogoBtn').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-    const clearbitUrl = `https://logo.clearbit.com/${domain}`;
-    const fallbackUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
-    const img = new Image();
-    img.onload = () => {
-        siteLogoInput.value = clearbitUrl; showLogoPreview(clearbitUrl);
-        logoFetchStatus.textContent = '✅ Logo mil gaya!'; logoFetchStatus.className='text-xs text-green-400 mt-1';
-        document.getElementById('autoLogoBtn').innerHTML='<i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fetch';
-        showToast('Logo auto-fetch!','success');
-    };
-    img.onerror = () => {
-        siteLogoInput.value = fallbackUrl; showLogoPreview(fallbackUrl);
-        logoFetchStatus.textContent = '✅ Favicon mila!'; logoFetchStatus.className='text-xs text-yellow-400 mt-1';
-        document.getElementById('autoLogoBtn').innerHTML='<i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fetch';
-        showToast('Favicon fetch ho gaya!','info');
-    };
-    img.src = clearbitUrl;
-});
-
-// =============================================
-// CLICK TRACKING
-// =============================================
-window.trackClick = async (id) => {
-    if (!id) return;
-    const item = allLinksData.find(l => l.id === id);
-    if (item) {
-        try { await update(ref(db, 'websites/'+id), { clickCount: (item.clickCount||0)+1 }); } catch(e) {}
-    }
+    closeModal('addModal');
+  }catch(e){showToast('Save failed: '+e.message,'error');}
+  finally{btn.innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> Save';btn.disabled=false;}
 };
 
-// =============================================
-// EXPORT
-// =============================================
-document.getElementById('exportBtn').addEventListener('click', () => {
-    if (!allLinksData.length) { showToast('Koi data nahi','warning'); return; }
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), links: allLinksData }, null, 2)], { type:'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `LinkHub_Backup_${new Date().toLocaleDateString('en-IN').replace(/\//g,'-')}.json`;
-    a.click(); showToast(`${allLinksData.length} links export ho gaye!`,'success');
-});
+// ── VIEW MODAL ──
+window.openViewModal=id=>{
+  const data=allLinksData.find(d=>d.id===id);if(!data)return;
+  document.getElementById('modalMaintenanceBadge').classList.toggle('hidden',!maintenanceMode);
+  document.getElementById('viewModalTitle').textContent=data.name||'';
+  document.getElementById('viewModalDesc').textContent=data.description||'';
+  document.getElementById('viewModalLogo').src=data.logo||`https://www.google.com/s2/favicons?domain=${data.mainUrl}&sz=128`;
+  const ml=document.getElementById('viewModalMainLink');ml.href=data.mainUrl||'#';ml.onclick=()=>trackClick(id);
+  const vlc=document.getElementById('viewModalLinks');vlc.innerHTML='';
+  if(data.sublinks?.length)data.sublinks.forEach(l=>{vlc.innerHTML+=`<a href="${l.url}" target="_blank" onclick="trackClick('${id}')" class="flex items-center justify-between p-3 bg-gray-900/80 hover:bg-gray-700 border border-gray-600 rounded-xl transition group"><span class="text-blue-100 flex items-center gap-2 text-sm truncate"><i class="fa-solid fa-link text-gray-500 text-xs"></i>${l.name}</span><i class="fa-solid fa-arrow-right text-gray-600 group-hover:text-blue-400 transition group-hover:translate-x-1"></i></a>`;});
+  else vlc.innerHTML='<p class="text-gray-500 text-center py-5 text-sm">No quick links.</p>';
+  openModal('viewModal');
+};
 
-// =============================================
-// 🆕 ANALYTICS DASHBOARD
-// =============================================
-document.getElementById('analyticsBtn').addEventListener('click', () => {
-    buildAnalytics(); openModal('analyticsModal');
-});
+// ── ANALYTICS ──
+document.getElementById('analyticsBtn').onclick=()=>{buildAnalytics();openModal('analyticsModal');};
+function buildAnalytics(){
+  const total=allLinksData.filter(d=>!d.isPrivate||isAdmin).length;
+  const totalClicks=allLinksData.reduce((s,d)=>s+(d.clickCount||0),0);
+  const starred=allLinksData.filter(d=>d.isStarred).length;
+  const cats=[...new Set(allLinksData.map(d=>d.category||'Other'))].length;
+  document.getElementById('analyticsStats').innerHTML=`
+    ${aStatCard('fa-link','Total',total,'#3b82f6')}${aStatCard('fa-arrow-pointer','Clicks',totalClicks,'#8b5cf6')}
+    ${aStatCard('fa-star','Starred',starred,'#eab308')}${aStatCard('fa-tags','Categories',cats,'#22c55e')}`;
+  const sorted=[...allLinksData].filter(d=>d.clickCount>0).sort((a,b)=>(b.clickCount||0)-(a.clickCount||0)).slice(0,8);
+  const maxC=sorted[0]?.clickCount||1;
+  if(analyticsChartInstance)analyticsChartInstance.destroy();
+  const ctx=document.getElementById('analyticsChart').getContext('2d');
+  const isDark=currentTheme==='dark';
+  analyticsChartInstance=new Chart(ctx,{type:'bar',data:{labels:sorted.map(d=>d.name),datasets:[{data:sorted.map(d=>d.clickCount||0),backgroundColor:sorted.map((_,i)=>`hsl(${210+i*18},75%,60%)`),borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:isDark?'#94a3b8':'#64748b',font:{size:11}},grid:{color:isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)'}},y:{ticks:{color:isDark?'#94a3b8':'#64748b'},grid:{color:isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)'}}}}});
+  document.getElementById('analyticsLeaderboard').innerHTML=sorted.length?sorted.map((d,i)=>`<div class="analytics-bar-wrap"><span class="text-xs font-bold text-gray-500 w-5">#${i+1}</span><span class="analytics-name">${d.name}</span><div style="flex:1;background:var(--bg3);border-radius:999px;height:8px;overflow:hidden"><div class="analytics-bar" style="width:${Math.round(((d.clickCount||0)/maxC)*100)}%"></div></div><span class="analytics-count">${d.clickCount}</span></div>`).join(''):'<p class="text-gray-500 text-sm text-center py-4">Abhi koi clicks nahi</p>';
+  const catMap={};allLinksData.forEach(d=>{const c=d.category||'Other';catMap[c]=(catMap[c]||0)+1;});
+  const catEntries=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);const maxCat=catEntries[0]?.[1]||1;
+  document.getElementById('analyticsCategoryBreakdown').innerHTML=catEntries.map(([cat,count])=>`<div class="analytics-bar-wrap"><span class="analytics-name">${cat}</span><div style="flex:1;background:var(--bg3);border-radius:999px;height:8px;overflow:hidden"><div class="analytics-bar" style="width:${Math.round((count/maxCat)*100)}%;background:linear-gradient(90deg,#22c55e,#06b6d4)"></div></div><span class="analytics-count">${count}</span></div>`).join('');
+}
+function aStatCard(icon,label,val,color){return `<div class="stat-card" style="background:${color}18;border:1px solid ${color}33"><i class="fa-solid ${icon} text-xl mb-1" style="color:${color}"></i><div class="text-2xl font-black" style="color:${color}">${val}</div><div class="text-xs text-gray-400 mt-0.5">${label}</div></div>`;}
 
-function buildAnalytics() {
-    const total = allLinksData.length;
-    const totalClicks = allLinksData.reduce((s,d) => s+(d.clickCount||0), 0);
-    const starred = allLinksData.filter(d => d.isStarred).length;
-    const categories = [...new Set(allLinksData.map(d => d.category||'Other'))].length;
-    const privateCount = allLinksData.filter(d => d.isPrivate).length;
+// ── LINK PREVIEW TOOLTIP ──
+const tooltip=document.getElementById('globalPreviewTooltip');
+let previewTimer=null;
+window.showLinkPreview=(e,data)=>{
+  clearTimeout(previewTimer);
+  previewTimer=setTimeout(()=>{
+    document.getElementById('previewFaviconImg').src=data.logo||`https://www.google.com/s2/favicons?domain=${data.mainUrl}&sz=32`;
+    document.getElementById('previewSiteName').textContent=data.name||'';
+    document.getElementById('previewDesc').textContent=data.description||'No description';
+    document.getElementById('previewUrl').textContent=data.mainUrl||'';
+    document.getElementById('previewClicks').textContent=(data.clickCount||0)>0?`👆 ${data.clickCount} clicks`:'';
+    tooltip.style.display='block';
+    const rect=e.currentTarget.getBoundingClientRect();
+    let left=rect.left+rect.width/2-110;
+    let top=rect.top-140+window.scrollY;
+    if(left<8)left=8;if(left+220>window.innerWidth-8)left=window.innerWidth-228;
+    if(top<8)top=rect.bottom+8+window.scrollY;
+    tooltip.style.left=left+'px';tooltip.style.top=top+'px';tooltip.style.opacity='1';
+  },400);
+};
+window.hideLinkPreview=()=>{clearTimeout(previewTimer);tooltip.style.opacity='0';setTimeout(()=>tooltip.style.display='none',200);};
 
-    document.getElementById('analyticsStats').innerHTML = `
-        ${statCard('fa-link','Total Links', total, '#3b82f6')}
-        ${statCard('fa-arrow-pointer','Total Clicks', totalClicks, '#8b5cf6')}
-        ${statCard('fa-star','Starred', starred, '#eab308')}
-        ${statCard('fa-tags','Categories', categories, '#22c55e')}
-    `;
+// ── RECENTLY ADDED ──
+function renderRecentSection(){
+  const cutoff=Date.now()-7*24*60*60*1000;
+  const recent=allLinksData.filter(d=>d.createdAt&&d.createdAt>cutoff&&(!d.isPrivate||isAdmin)).sort((a,b)=>b.createdAt-a.createdAt).slice(0,10);
+  const sec=document.getElementById('recentSection'),con=document.getElementById('recentLinks');
+  if(!recent.length){sec.classList.add('hidden');return;}
+  sec.classList.remove('hidden');
+  con.innerHTML=recent.map(d=>`<button onclick="openViewModal('${d.id}')" class="flex-shrink-0 flex flex-col items-center gap-1.5 p-3 rounded-xl border border-gray-700 bg-gray-800/50 hover:border-blue-500/50 transition" style="min-width:76px;max-width:76px">
+    <div class="w-9 h-9 bg-white/90 rounded-xl flex items-center justify-center p-1.5 overflow-hidden"><img src="${d.logo||`https://www.google.com/s2/favicons?domain=${d.mainUrl}&sz=64`}" alt="" class="w-full h-full object-contain" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(d.name||'?')}&background=334155&color=fff&size=64'"></div>
+    <span class="text-xs text-center font-medium leading-tight" style="color:var(--text);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;width:100%">${d.name||'?'}</span>
+    <span class="text-[9px]" style="color:var(--text2)">${timeAgo(d.createdAt)}</span>
+  </button>`).join('');
+}
+function timeAgo(ts){const d=Date.now()-ts,h=Math.floor(d/3600000),dy=Math.floor(d/86400000);if(h<1)return'Just now';if(h<24)return`${h}h ago`;return`${dy}d ago`;}
 
-    // Top clicked
-    const sorted = [...allLinksData].sort((a,b) => (b.clickCount||0)-(a.clickCount||0)).slice(0,8);
-    const maxClicks = sorted[0]?.clickCount || 1;
-
-    // Chart
-    if (analyticsChartInstance) analyticsChartInstance.destroy();
-    const ctx = document.getElementById('analyticsChart').getContext('2d');
-    const isDark = currentTheme === 'dark';
-    analyticsChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: sorted.map(d => d.name || 'Unknown'),
-            datasets: [{ data: sorted.map(d => d.clickCount||0), backgroundColor: sorted.map((_,i) => `hsl(${210+i*15},80%,60%)`), borderRadius: 6 }]
-        },
-        options: {
-            responsive: true, plugins: { legend: { display:false }, tooltip: { callbacks: { label: ctx => ` ${ctx.raw} clicks` } } },
-            scales: {
-                x: { ticks: { color: isDark?'#94a3b8':'#64748b', font:{size:11} }, grid: { color: isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)' } },
-                y: { ticks: { color: isDark?'#94a3b8':'#64748b' }, grid: { color: isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)' } }
-            }
-        }
-    });
-
-    // Leaderboard
-    const lb = document.getElementById('analyticsLeaderboard');
-    lb.innerHTML = sorted.length === 0 ? '<p class="text-gray-500 text-sm text-center py-4">Abhi koi clicks nahi</p>' :
-        sorted.map((d,i) => `
-        <div class="analytics-bar-wrap">
-            <span class="text-xs font-bold text-gray-500 w-5">#${i+1}</span>
-            <span class="analytics-name" title="${d.name}">${d.name||'Unknown'}</span>
-            <div style="flex:1;background:var(--bg3);border-radius:999px;height:8px;overflow:hidden;">
-                <div class="analytics-bar" style="width:${Math.round(((d.clickCount||0)/maxClicks)*100)}%"></div>
-            </div>
-            <span class="analytics-count">${d.clickCount||0}</span>
-        </div>`).join('');
-
-    // Category breakdown
-    const cats = {};
-    allLinksData.forEach(d => { const c = d.category||'Other'; cats[c] = (cats[c]||0)+1; });
-    const catEntries = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
-    const maxCat = catEntries[0]?.[1]||1;
-    document.getElementById('analyticsCategoryBreakdown').innerHTML = catEntries.map(([cat,count]) => `
-        <div class="analytics-bar-wrap">
-            <span class="analytics-name">${cat}</span>
-            <div style="flex:1;background:var(--bg3);border-radius:999px;height:8px;overflow:hidden;">
-                <div class="analytics-bar" style="width:${Math.round((count/maxCat)*100)}%;background:linear-gradient(90deg,#22c55e,#06b6d4);"></div>
-            </div>
-            <span class="analytics-count">${count} link${count>1?'s':''}</span>
-        </div>`).join('');
+// ── CATEGORY FILTERS ──
+function renderCategoryFilters(){
+  const vis=allLinksData.filter(d=>!d.isPrivate||isAdmin);
+  const cats=[...new Set(vis.map(d=>String(d.category||'Other')))].sort();
+  catFilters.innerHTML='';
+  ['All',...cats].forEach(cat=>{
+    const count=cat==='All'?vis.length:vis.filter(d=>(d.category||'Other')===cat).length;
+    const btn=document.createElement('button');
+    btn.innerHTML=`${cat} <span class="ml-1 text-xs opacity-60">${count}</span>`;
+    btn.className=activeCategory===cat?'snap-start px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap bg-blue-600 text-white shadow-lg scale-105':'snap-start px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap bg-gray-800 border border-gray-600 text-gray-300 hover:bg-gray-700 transition';
+    btn.onclick=()=>{activeCategory=cat;renderCategoryFilters();renderLinks();};
+    catFilters.appendChild(btn);
+  });
 }
 
-function statCard(icon, label, value, color) {
-    return `<div class="rounded-xl p-3 sm:p-4 text-center" style="background:${color}18;border:1px solid ${color}33;">
-        <i class="fa-solid ${icon} text-xl mb-1" style="color:${color}"></i>
-        <div class="text-2xl font-black" style="color:${color}">${value}</div>
-        <div class="text-xs text-gray-400 mt-0.5">${label}</div>
-    </div>`;
-}
+// ── LOADER ──
+function hideLoader(){loadingMsg.classList.add('hidden');linksContainer.classList.remove('hidden');}
+function showLoaderError(msg){loadingMsg.classList.remove('hidden');linksContainer.classList.add('hidden');document.getElementById('spinnerIcon').className='fa-solid fa-triangle-exclamation text-red-500 text-4xl mb-4';document.getElementById('loadingText').innerHTML=msg;}
 
-// =============================================
-// 🆕 LINK PREVIEW TOOLTIP
-// =============================================
-const tooltip = document.getElementById('globalPreviewTooltip');
-let previewTimer = null;
+// ── CACHE ──
+try{const c=localStorage.getItem('lhCache');if(c){const p=JSON.parse(c);if(Array.isArray(p)){allLinksData=p;hideLoader();renderCategoryFilters();renderLinks();renderRecentSection();}}}catch(e){localStorage.removeItem('lhCache');}
 
-window.showLinkPreview = (event, data) => {
-    clearTimeout(previewTimer);
-    previewTimer = setTimeout(() => {
-        const safeLogo = data.logo || `https://www.google.com/s2/favicons?domain=${data.mainUrl}&sz=32`;
-        document.getElementById('previewFaviconImg').src = safeLogo;
-        document.getElementById('previewSiteName').textContent = data.name || '';
-        document.getElementById('previewDesc').textContent = data.description || 'No description';
-        document.getElementById('previewUrl').textContent = data.mainUrl || '';
-        document.getElementById('previewClicks').textContent = (data.clickCount||0) > 0 ? `👆 ${data.clickCount} clicks` : '';
+// ── FIREBASE DATA ──
+onValue(ref(db,'websites'),snap=>{
+  try{
+    allLinksData=[];const d=snap.val();
+    if(d&&typeof d==='object')Object.keys(d).forEach(k=>allLinksData.push({id:k,...d[k]}));
+    try{localStorage.setItem('lhCache',JSON.stringify(allLinksData));}catch(e){}
+    hideLoader();renderCategoryFilters();renderLinks();renderRecentSection();updateAdminStats();
+  }catch(e){showLoaderError('Data error!');}
+},(e)=>showLoaderError('DB Connection Failed!'));
 
-        tooltip.style.opacity = '0';
-        tooltip.style.display = 'block';
-        const rect = event.currentTarget.getBoundingClientRect();
-        const tW = 220, tH = 120;
-        let left = rect.left + rect.width/2 - tW/2;
-        let top = rect.top - tH - 14 + window.scrollY;
-        if (left < 8) left = 8;
-        if (left + tW > window.innerWidth - 8) left = window.innerWidth - tW - 8;
-        if (top < 8) top = rect.bottom + 8 + window.scrollY;
-        tooltip.style.left = left + 'px';
-        tooltip.style.top = top + 'px';
-        tooltip.style.opacity = '1';
-    }, 400);
-};
-window.hideLinkPreview = () => {
-    clearTimeout(previewTimer);
-    tooltip.style.opacity = '0';
-    setTimeout(() => { tooltip.style.display = 'none'; }, 200);
-};
+searchInput.addEventListener('input',renderLinks);
+searchFilter.addEventListener('change',renderLinks);
 
-// =============================================
-// MODAL HELPERS
-// =============================================
-window.closeModal = (id) => {
-    document.getElementById(id).classList.add('hidden');
-    document.body.style.overflow = '';
-    if (id === 'addModal') {
-        editingId = null; logoPreview.classList.add('hidden');
-        logoFetchStatus.classList.add('hidden');
-        document.getElementById('autoLogoBtn').innerHTML='<i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fetch';
-    }
-};
-window.openModal = (id) => {
-    document.getElementById(id).classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-};
-['viewModal','loginModal','addModal','analyticsModal'].forEach(id => {
-    document.getElementById(id).addEventListener('click', (e) => {
-        if (e.target === document.getElementById(id)) closeModal(id);
-    });
-});
-
-window.handleImageError = (imgElement, cardId) => {
-    imgElement.onerror = null;
-    imgElement.src = 'https://ui-avatars.com/api/?name=Offline&background=ef4444&color=fff&size=64';
-    const badgeDiv = document.getElementById(`status-${cardId}`);
-    if (badgeDiv) badgeDiv.innerHTML = `<div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-red-600 text-white text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded-full animate-pulse z-20 flex items-center gap-1 whitespace-nowrap"><i class="fa-solid fa-triangle-exclamation"></i> Error</div>`;
-    const wrapper = document.getElementById(`card-wrapper-${cardId}`);
-    if (wrapper) wrapper.classList.add('grayscale','opacity-80');
-};
-document.getElementById('viewModalLogo').onerror = function() {
-    this.onerror=null; this.src='https://ui-avatars.com/api/?name=Offline&background=ef4444&color=fff&size=64';
-    document.getElementById('modalMaintenanceBadge').classList.remove('hidden');
-};
-
-// =============================================
-// AUTH
-// =============================================
-onAuthStateChanged(auth, (user) => {
-    isAdmin = !!user;
-    document.getElementById('loginBtn').classList.toggle('hidden', isAdmin);
-    document.getElementById('logoutBtn').classList.toggle('hidden', !isAdmin);
-    document.getElementById('addBtn').classList.toggle('hidden', !isAdmin);
-    renderLinks(); renderRecentSection();
-});
-document.getElementById('loginBtn').addEventListener('click', () => openModal('loginModal'));
-document.getElementById('logoutBtn').addEventListener('click', async () => { await signOut(auth); showToast('Logout ho gaye','info'); });
-document.getElementById('submitLogin').addEventListener('click', async () => {
-    const btn = document.getElementById('submitLogin');
-    btn.textContent='Logging in...'; btn.disabled=true;
-    try {
-        await signInWithEmailAndPassword(auth, document.getElementById('email').value, document.getElementById('password').value);
-        closeModal('loginModal'); showToast('Admin login successful!','success');
-    } catch(error) { showToast('Login Failed: '+error.message,'error'); }
-    finally { btn.textContent='Login'; btn.disabled=false; }
-});
-
-// =============================================
-// SUBLINK ROW
-// =============================================
-function createSublinkRow(name='', url='') {
-    const row = document.createElement('div');
-    row.className='flex flex-col sm:flex-row gap-2 items-stretch sm:items-center bg-gray-900/80 p-3 sm:p-2 rounded-lg border border-gray-700';
-    row.innerHTML=`
-        <input type="text" placeholder="Link Name" value="${name}" class="sublink-name w-full sm:w-1/3 px-3 py-2 rounded-md theme-input border text-base sm:text-sm outline-none">
-        <input type="url" placeholder="URL" value="${url}" class="sublink-url w-full sm:flex-1 px-3 py-2 rounded-md theme-input border text-base sm:text-sm outline-none">
-        <button type="button" class="w-full sm:w-auto text-red-400 bg-red-500/10 hover:bg-red-500/20 px-3 py-2 transition flex justify-center items-center gap-2 rounded-md text-sm"><i class="fa-solid fa-trash-can"></i> <span class="sm:hidden">Remove</span></button>
-    `;
-    row.querySelector('button').addEventListener('click', () => row.remove());
-    sublinksContainer.appendChild(row);
-}
-document.getElementById('addMoreSublinkBtn').addEventListener('click', () => createSublinkRow());
-
-// =============================================
-// ADD BUTTON
-// =============================================
-document.getElementById('addBtn').addEventListener('click', () => {
-    editingId=null; isPrivate=false; isPinned=false;
-    document.getElementById('modalTitle').innerHTML='<i class="fa-solid fa-pen-to-square text-blue-400"></i> Add New Website';
-    ['siteName','siteUrl','siteDesc','siteCategory','siteLogo'].forEach(id => document.getElementById(id).value='');
-    logoPreview.classList.add('hidden'); logoFetchStatus.classList.add('hidden');
-    document.getElementById('autoLogoBtn').innerHTML='<i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fetch';
-    setPrivate(false); setPin(false);
-    buildColorSwatches('');
-    sublinksContainer.innerHTML=''; createSublinkRow();
-    openModal('addModal');
-});
-
-// =============================================
-// STAR / EDIT / DELETE
-// =============================================
-window.toggleStar = async (id) => {
-    const item = allLinksData.find(l => l.id===id);
-    if (item) {
-        try { await update(ref(db,'websites/'+id), {isStarred:!item.isStarred}); showToast(item.isStarred?'Star hata diya':'Starred! ⭐', item.isStarred?'info':'success'); }
-        catch(e) { showToast('Error: '+e.message,'error'); }
-    }
-};
-window.editLink = (id) => {
-    const item = allLinksData.find(l => l.id===id);
-    if (item) {
-        editingId=id;
-        document.getElementById('modalTitle').innerHTML='<i class="fa-solid fa-pen-to-square text-blue-400"></i> Edit Website';
-        document.getElementById('siteName').value=item.name||'';
-        document.getElementById('siteUrl').value=item.mainUrl||'';
-        document.getElementById('siteDesc').value=item.description||'';
-        document.getElementById('siteCategory').value=item.category||'Other';
-        document.getElementById('siteLogo').value=item.logo||'';
-        showLogoPreview(item.logo||'');
-        logoFetchStatus.classList.add('hidden');
-        document.getElementById('autoLogoBtn').innerHTML='<i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fetch';
-        setPrivate(!!item.isPrivate); setPin(!!item.isPinned);
-        buildColorSwatches(item.cardColor||'');
-        sublinksContainer.innerHTML='';
-        if (item.sublinks?.length) item.sublinks.forEach(l => createSublinkRow(l.name,l.url));
-        else createSublinkRow();
-        openModal('addModal');
-    }
-};
-window.deleteLink = async (id) => {
-    const item = allLinksData.find(l => l.id===id);
-    const name = item?.name||'this link';
-    if (confirm(`"${name}" permanently delete karna chahte ho?`)) {
-        try { await remove(ref(db,'websites/'+id)); showToast(`"${name}" delete ho gaya`,'info'); }
-        catch(e) { showToast('Delete fail: '+e.message,'error'); }
-    }
-};
-
-// =============================================
-// SAVE
-// =============================================
-document.getElementById('saveLinkBtn').addEventListener('click', async () => {
-    const btn=document.getElementById('saveLinkBtn');
-    btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Saving...'; btn.disabled=true;
-    const name=document.getElementById('siteName').value.trim();
-    const url=document.getElementById('siteUrl').value.trim();
-    const logo=document.getElementById('siteLogo').value.trim();
-    const category=document.getElementById('siteCategory').value.trim()||'Other';
-    const description=document.getElementById('siteDesc').value.trim();
-    const cardColor=document.getElementById('siteColor').value||'';
-    if (!name||!url) { showToast('Name aur URL zaroori hain!','error'); btn.innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> Save Data'; btn.disabled=false; return; }
-    let sublinks=[];
-    Array.from(sublinksContainer.children).forEach(row => {
-        const n=row.querySelector('.sublink-name').value.trim();
-        const u=row.querySelector('.sublink-url').value.trim();
-        if(n&&u) sublinks.push({name:n,url:u});
-    });
-    try {
-        if (editingId) {
-            const existing=allLinksData.find(i=>i.id===editingId);
-            await update(ref(db,'websites/'+editingId), {name,mainUrl:url,logo,category,description,sublinks,cardColor,isPrivate,isPinned,isStarred:!!existing?.isStarred,clickCount:existing?.clickCount||0});
-            showToast(`"${name}" update ho gaya!`,'success');
-        } else {
-            await push(ref(db,'websites'), {name,mainUrl:url,logo,category,description,sublinks,cardColor,isPrivate,isPinned,isStarred:false,clickCount:0,createdAt:Date.now()});
-            showToast(`"${name}" add ho gaya!`,'success');
-        }
-        closeModal('addModal');
-    } catch(e) { showToast('Save fail: '+e.message,'error'); }
-    finally { btn.innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> Save Data'; btn.disabled=false; }
-});
-
-// =============================================
-// VIEW MODAL
-// =============================================
-window.openViewModal = (id) => {
-    const data=allLinksData.find(d=>d.id===id);
-    if(!data) return;
-    document.getElementById('modalMaintenanceBadge').classList.add('hidden');
-    document.getElementById('viewModalTitle').innerText=data.name||'Website';
-    document.getElementById('viewModalDesc').innerText=data.description||'';
-    document.getElementById('viewModalLogo').src=data.logo||`https://www.google.com/s2/favicons?domain=${data.mainUrl}&sz=128`;
-    const mainLink=document.getElementById('viewModalMainLink');
-    mainLink.href=data.mainUrl||'#'; mainLink.dataset.id=id;
-    mainLink.onclick=()=>trackClick(id);
-    const vlc=document.getElementById('viewModalLinks');
-    vlc.innerHTML='';
-    if (data.sublinks?.length) {
-        data.sublinks.forEach(link => {
-            vlc.innerHTML+=`
-            <a href="${link.url||'#'}" target="_blank" onclick="trackClick('${id}')"
-               class="flex items-center justify-between p-3 sm:p-3.5 bg-gray-900/80 hover:bg-gray-700 border border-gray-600 rounded-xl transition group text-sm sm:text-base">
-                <span class="font-medium text-blue-100 flex items-center gap-2 truncate">
-                    <i class="fa-solid fa-link text-gray-500 text-sm"></i> ${link.name||'Link'}
-                </span>
-                <i class="fa-solid fa-arrow-right text-gray-600 group-hover:text-blue-400 transition transform group-hover:translate-x-1 flex-shrink-0"></i>
-            </a>`;
-        });
-    } else { vlc.innerHTML='<p class="text-gray-500 text-center py-6 text-sm">No direct links added.</p>'; }
-    openModal('viewModal');
-};
-
-// =============================================
-// 🆕 RECENTLY ADDED SECTION
-// =============================================
-function renderRecentSection() {
-    const sevenDaysAgo = Date.now() - 7*24*60*60*1000;
-    const recent = allLinksData
-        .filter(d => d.createdAt && d.createdAt > sevenDaysAgo && (!d.isPrivate || isAdmin))
-        .sort((a,b) => b.createdAt - a.createdAt)
-        .slice(0,8);
-    const section = document.getElementById('recentSection');
-    const container = document.getElementById('recentLinks');
-    if (!recent.length) { section.classList.add('hidden'); return; }
-    section.classList.remove('hidden');
-    container.innerHTML = recent.map(d => `
-        <button onclick="openViewModal('${d.id}')"
-            class="flex-shrink-0 flex flex-col items-center gap-1.5 p-3 rounded-xl border border-gray-700 bg-gray-800/50 hover:border-blue-500/50 hover:bg-gray-700/50 transition cursor-pointer" style="min-width:80px;max-width:80px">
-            <div class="w-10 h-10 bg-white/90 rounded-xl flex items-center justify-center p-1.5 overflow-hidden flex-shrink-0">
-                <img src="${d.logo||`https://www.google.com/s2/favicons?domain=${d.mainUrl}&sz=64`}" alt="${d.name}" class="w-full h-full object-contain" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(d.name||'?')}&background=334155&color=fff&size=64'">
-            </div>
-            <span class="text-xs text-center font-medium" style="color:var(--text);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;width:100%">${d.name||'Unknown'}</span>
-            <span class="text-[9px]" style="color:var(--text2);">${timeAgo(d.createdAt)}</span>
-        </button>`).join('');
-}
-
-function timeAgo(ts) {
-    const diff = Date.now()-ts;
-    const h = Math.floor(diff/3600000);
-    const d = Math.floor(diff/86400000);
-    if (h < 1) return 'Just now';
-    if (h < 24) return `${h}h ago`;
-    return `${d}d ago`;
-}
-
-// =============================================
-// CATEGORY FILTERS
-// =============================================
-function renderCategoryFilters() {
-    const visibleData = allLinksData.filter(d => !d.isPrivate || isAdmin);
-    const uniqueCats = [...new Set(visibleData.map(d => String(d.category||'Other')))].sort();
-    categoryFiltersContainer.innerHTML='';
-    ['All',...uniqueCats].forEach(cat => {
-        const count=cat==='All'?visibleData.length:visibleData.filter(d=>(d.category||'Other')===cat).length;
-        const btn=document.createElement('button');
-        btn.innerHTML=`${cat} <span class="ml-1 text-xs opacity-60">${count}</span>`;
-        btn.className=activeCategory===cat
-            ?'snap-start px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition bg-blue-600 text-white shadow-lg scale-105'
-            :'snap-start px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition bg-gray-800 border border-gray-600 text-gray-300 hover:bg-gray-700';
-        btn.onclick=()=>{ activeCategory=cat; renderCategoryFilters(); renderLinks(); };
-        categoryFiltersContainer.appendChild(btn);
-    });
-}
-
-// =============================================
-// LOADER
-// =============================================
-function hideLoaderShowGrid() {
-    loadingMsg.classList.add('hidden');
-    linksContainer.classList.remove('hidden'); linksContainer.classList.add('grid');
-}
-function showLoaderError(msg) {
-    loadingMsg.classList.remove('hidden'); linksContainer.classList.add('hidden');
-    document.getElementById('spinnerIcon').className="fa-solid fa-triangle-exclamation text-red-500 text-4xl mb-4";
-    document.getElementById('loadingText').innerHTML=msg;
-}
-
-// Cache
-try {
-    const cached=localStorage.getItem('myLinkHubCache');
-    if(cached){ const p=JSON.parse(cached); if(Array.isArray(p)){ allLinksData=p; hideLoaderShowGrid(); renderCategoryFilters(); renderLinks(); renderRecentSection(); } }
-} catch(e){ localStorage.removeItem('myLinkHubCache'); }
-
-// Firebase
-onValue(ref(db,'websites'), (snapshot) => {
-    try {
-        allLinksData=[];
-        const data=snapshot.val();
-        if(data&&typeof data==='object') Object.keys(data).forEach(key=>allLinksData.push({id:key,...data[key]}));
-        try{ localStorage.setItem('myLinkHubCache',JSON.stringify(allLinksData)); }catch(e){}
-        hideLoaderShowGrid(); renderCategoryFilters(); renderLinks(); renderRecentSection();
-    } catch(e){ showLoaderError('Data processing failed.'); }
-}, (e) => showLoaderError('Database Connection Failed!'));
-
-searchInput.addEventListener('input', renderLinks);
-searchFilter.addEventListener('change', renderLinks);
-
-// =============================================
-// DRAG & DROP
-// =============================================
+// ── DRAG DROP ──
 let dragSrcId=null;
-function setupDragDrop(card,id) {
-    card.setAttribute('draggable',true);
-    card.addEventListener('dragstart',e=>{ dragSrcId=id; card.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; });
-    card.addEventListener('dragend',()=>card.classList.remove('dragging','drag-over'));
-    card.addEventListener('dragover',e=>{ e.preventDefault(); card.classList.add('drag-over'); });
-    card.addEventListener('dragleave',()=>card.classList.remove('drag-over'));
-    card.addEventListener('drop',async e=>{
-        e.preventDefault(); card.classList.remove('drag-over');
-        if(dragSrcId&&dragSrcId!==id){
-            const s=allLinksData.find(l=>l.id===dragSrcId), d=allLinksData.find(l=>l.id===id);
-            if(s&&d){
-                try{
-                    await update(ref(db,'websites/'+dragSrcId),{order:d.order??allLinksData.indexOf(d)});
-                    await update(ref(db,'websites/'+id),{order:s.order??allLinksData.indexOf(s)});
-                    showToast('Order save ho gaya!','success');
-                }catch(e){ showToast('Reorder fail','error'); }
-            }
-        }
-        dragSrcId=null;
-    });
+function setupDragDrop(card,id){
+  card.setAttribute('draggable',true);
+  card.addEventListener('dragstart',e=>{dragSrcId=id;card.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+  card.addEventListener('dragend',()=>card.classList.remove('dragging','drag-over'));
+  card.addEventListener('dragover',e=>{e.preventDefault();card.classList.add('drag-over');});
+  card.addEventListener('dragleave',()=>card.classList.remove('drag-over'));
+  card.addEventListener('drop',async e=>{
+    e.preventDefault();card.classList.remove('drag-over');
+    if(dragSrcId&&dragSrcId!==id){
+      const s=allLinksData.find(l=>l.id===dragSrcId),d=allLinksData.find(l=>l.id===id);
+      if(s&&d)try{await update(ref(db,'websites/'+dragSrcId),{order:d.order??allLinksData.indexOf(d)});await update(ref(db,'websites/'+id),{order:s.order??allLinksData.indexOf(s)});showToast('Order saved!','success');}catch(e){showToast('Reorder failed','error');}
+    }dragSrcId=null;
+  });
 }
 
-// =============================================
-// 🆕 ADVANCED SEARCH (name, url, desc, tag, sublinks)
-// =============================================
-function matchesSearch(data, query, filterType) {
-    if (!query) return true;
-    const q = query.toLowerCase();
-    const name = (data.name||'').toLowerCase();
-    const url = (data.mainUrl||'').toLowerCase();
-    const desc = (data.description||'').toLowerCase();
-    const cat = (data.category||'').toLowerCase();
-    const subs = (data.sublinks||[]).map(s=>(s.name||'').toLowerCase()+(s.url||'').toLowerCase()).join(' ');
-    switch(filterType) {
-        case 'name': return name.includes(q);
-        case 'url':  return url.includes(q);
-        case 'desc': return desc.includes(q);
-        case 'tag':  return cat.includes(q);
-        default: return name.includes(q)||url.includes(q)||desc.includes(q)||cat.includes(q)||subs.includes(q);
-    }
+// ── ADVANCED SEARCH ──
+function matchesSearch(d,q,f){
+  if(!q)return true;const ql=q.toLowerCase();
+  const n=(d.name||'').toLowerCase(),u=(d.mainUrl||'').toLowerCase(),desc=(d.description||'').toLowerCase(),cat=(d.category||'').toLowerCase();
+  const subs=(d.sublinks||[]).map(s=>(s.name||'').toLowerCase()+(s.url||'').toLowerCase()).join(' ');
+  if(f==='name')return n.includes(ql);if(f==='url')return u.includes(ql);if(f==='desc')return desc.includes(ql);if(f==='tag')return cat.includes(ql);
+  return n.includes(ql)||u.includes(ql)||desc.includes(ql)||cat.includes(ql)||subs.includes(ql);
 }
 
-// =============================================
-// RENDER LINKS
-// =============================================
-function renderLinks() {
-    const query=searchInput.value.toLowerCase().trim();
-    const filterType=searchFilter.value;
-    linksContainer.innerHTML='';
+// ── RENDER LINKS ──
+function renderLinks(){
+  const q=searchInput.value.trim(),f=searchFilter.value;
+  linksContainer.innerHTML='';
+  let filtered=allLinksData.filter(d=>{
+    // SECURITY: private links sirf admin ko dikhein
+    if(d.isPrivate&&!isAdmin)return false;
+    const catMatch=activeCategory==='All'||(d.category||'Other')===activeCategory;
+    return catMatch&&matchesSearch(d,q,f);
+  });
+  filtered.sort((a,b)=>{
+    if((b.isPinned?1:0)!==(a.isPinned?1:0))return(b.isPinned?1:0)-(a.isPinned?1:0);
+    if((b.isStarred?1:0)!==(a.isStarred?1:0))return(b.isStarred?1:0)-(a.isStarred?1:0);
+    const ao=a.order??9999,bo=b.order??9999;if(ao!==bo)return ao-bo;
+    return(b.clickCount||0)-(a.clickCount||0);
+  });
+  if(!allLinksData.length){linksContainer.innerHTML=`<div class="col-span-full flex flex-col items-center justify-center mt-20 text-gray-400"><i class="fa-solid fa-box-open text-5xl mb-4 text-gray-600"></i><p class="text-xl">Hub is empty.</p>${isAdmin?`<p class="text-sm mt-2 text-green-500">Click 'Add' to start!</p>`:''}</div>`;return;}
+  if(!filtered.length){linksContainer.innerHTML=`<div class="col-span-full flex flex-col items-center justify-center mt-10 text-gray-400"><i class="fa-solid fa-magnifying-glass text-4xl mb-3 text-gray-600"></i><p>Koi result nahi mila</p></div>`;return;}
 
-    let filtered=allLinksData.filter(d => {
-        if(d.isPrivate && !isAdmin) return false;
-        const catMatch=activeCategory==='All'||(d.category||'Other')===activeCategory;
-        return catMatch && matchesSearch(d,query,filterType);
-    });
+  filtered.forEach(data=>{
+    const card=document.createElement('div');
+    card.id=`cw-${data.id}`;
+    const ac=data.cardColor||'';
+    card.className=`glass-card rounded-2xl p-3 flex flex-col relative group h-full cursor-pointer ${data.isStarred&&!ac?'border-yellow-500/40':ac?'':'border-gray-700/50'}`;
+    if(ac)card.style.cssText=`border-color:${ac}40;box-shadow:0 0 0 1px ${ac}25,0 4px 24px rgba(0,0,0,.15)`;
 
-    // Sort: pinned first, then starred, then order, then clicks
-    filtered.sort((a,b)=>{
-        if((b.isPinned?1:0)!==(a.isPinned?1:0)) return (b.isPinned?1:0)-(a.isPinned?1:0);
-        if((b.isStarred?1:0)!==(a.isStarred?1:0)) return (b.isStarred?1:0)-(a.isStarred?1:0);
-        const ao=a.order??9999, bo=b.order??9999;
-        if(ao!==bo) return ao-bo;
-        return (b.clickCount||0)-(a.clickCount||0);
-    });
-
-    if(!allLinksData.length){
-        linksContainer.innerHTML=`<div class="col-span-full flex flex-col items-center justify-center mt-20 text-gray-400"><i class="fa-solid fa-box-open text-6xl mb-4 text-gray-600"></i><p class="text-xl">Your Hub is empty.</p>${isAdmin?`<p class="text-sm mt-2 text-green-500">Click 'Add Link' to start!</p>`:''}</div>`;
+    card.addEventListener('click',e=>{
+      if(bulkMode){
+        e.stopPropagation();
+        const cb=card.querySelector('.bulk-checkbox');
+        if(bulkSelected.has(data.id)){bulkSelected.delete(data.id);cb&&(cb.checked=false);card.style.outline='';}
+        else{bulkSelected.add(data.id);cb&&(cb.checked=true);card.style.outline='2px solid #ef4444';}
+        document.getElementById('bulkCount').textContent=bulkSelected.size;
+        document.getElementById('bulkDeleteBtn').classList.toggle('hidden',bulkSelected.size===0);
         return;
-    }
-    if(!filtered.length){
-        linksContainer.innerHTML=`<div class="col-span-full flex flex-col items-center justify-center mt-10 text-gray-400"><i class="fa-solid fa-magnifying-glass text-4xl mb-3 text-gray-600"></i><p>Koi result nahi mila</p><p class="text-sm mt-1 opacity-60">Try: name, URL, description, ya category se search karo</p></div>`;
-        return;
-    }
-
-    filtered.forEach(data => {
-        const card=document.createElement('div');
-        card.id=`card-wrapper-${data.id}`;
-        const accentColor=data.cardColor||'';
-        const borderStyle=accentColor?`border-color:${accentColor}40;box-shadow:0 0 0 1px ${accentColor}30,0 4px 30px rgba(0,0,0,0.1);`:'';
-        card.className=`glass-card rounded-2xl p-3 sm:p-4 flex flex-col relative group h-full cursor-pointer hover:border-blue-500/50 ${data.isStarred&&!accentColor?'border-yellow-500/50':accentColor?'':'border-gray-700'}`;
-        if(accentColor) card.style.cssText=borderStyle;
-
-        card.addEventListener('click',e=>{
-            if(!e.target.closest('.btn-action')) window.openViewModal(data.id);
-        });
-        card.addEventListener('mouseenter', e => showLinkPreview(e, data));
-        card.addEventListener('mouseleave', hideLinkPreview);
-
-        const safeLogo=data.logo||`https://www.google.com/s2/favicons?domain=${data.mainUrl}&sz=128`;
-        const clicks=data.clickCount||0;
-
-        // Color accent top bar
-        const colorBar=accentColor?`<div style="position:absolute;top:0;left:0;right:0;height:3px;background:${accentColor};border-radius:1rem 1rem 0 0;"></div>`:'';
-
-        card.innerHTML=`
-            ${colorBar}
-            <div id="status-${data.id}"></div>
-            ${data.isPinned?`<div class="pin-badge"><i class="fa-solid fa-thumbtack text-[8px] mr-0.5"></i>Pinned</div>`:''}
-            ${data.isPrivate&&isAdmin?`<div class="private-badge"><i class="fa-solid fa-lock text-[8px] mr-0.5"></i>Private</div>`:''}
-            ${data.isStarred?`<div class="absolute top-3 left-2 sm:left-3 text-yellow-400 text-base drop-shadow-[0_0_8px_rgba(250,204,21,0.6)] z-10"><i class="fa-solid fa-star"></i></div>`:''}
-            ${isAdmin?`
-            <div class="admin-btns absolute top-1 right-1 sm:top-2 sm:right-2 flex gap-1.5 bg-gray-900/90 px-2 py-1.5 rounded-xl opacity-100 lg:opacity-0 group-hover:opacity-100 transition z-30 shadow-lg">
-                <button onclick="window.toggleStar('${data.id}')" class="btn-action ${data.isStarred?'text-yellow-400':'text-gray-400'} hover:text-yellow-300 p-1.5 rounded-lg transition" title="Star"><i class="fa-solid fa-star text-sm"></i></button>
-                <button onclick="window.editLink('${data.id}')" class="btn-action text-blue-400 hover:text-blue-300 p-1.5 rounded-lg transition" title="Edit"><i class="fa-solid fa-pen text-sm"></i></button>
-                <button onclick="window.deleteLink('${data.id}')" class="btn-action text-red-500 hover:text-red-400 p-1.5 rounded-lg transition" title="Delete"><i class="fa-solid fa-trash text-sm"></i></button>
-            </div>`:''}
-            ${clicks>0?`<div class="click-badge" style="${isAdmin?'right:90px':'right:6px'}"><i class="fa-solid fa-arrow-pointer text-[9px] mr-0.5"></i>${clicks}</div>`:''}
-            
-            <div class="flex flex-col items-center mb-2 mt-5 sm:mt-4 relative">
-                <div class="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 mb-2 sm:mb-3 bg-white/90 rounded-2xl shadow-xl flex items-center justify-center p-2.5 overflow-hidden transition transform group-hover:scale-105 z-10" ${accentColor?`style="box-shadow:0 0 0 2px ${accentColor}50,0 4px 20px rgba(0,0,0,0.2)"`:''}> 
-                    <img src="${safeLogo}" alt="${data.name||''}" loading="lazy" onerror="handleImageError(this,'${data.id}')" class="w-full h-full object-contain drop-shadow-md">
-                </div>
-                <h3 class="text-base sm:text-lg md:text-xl font-bold text-center text-white truncate w-full px-1 z-10">${data.name||'Unknown'}</h3>
-                ${data.description?`<p class="desc-text w-full px-1 mt-1">${data.description}</p>`:''}
-                <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-900/80 border border-gray-600 text-gray-300 px-3 py-1 rounded-md text-[10px] sm:text-xs whitespace-nowrap">${data.category||'Other'}</div>
-            </div>
-            
-            <div class="mt-auto pt-3 border-t border-gray-600/30 relative z-10">
-                <div class="w-full text-center text-sm font-medium py-2 rounded-lg transition flex justify-center items-center gap-1 sm:gap-2"
-                    style="${accentColor?`background:${accentColor}20;color:${accentColor};`:'color:#93c5fd;background:rgba(30,41,59,0.5);'} "
-                    onmouseover="${accentColor?`this.style.background='${accentColor}';this.style.color='white'`:`this.style.background='#2563eb';this.style.color='white'`}"
-                    onmouseout="${accentColor?`this.style.background='${accentColor}20';this.style.color='${accentColor}'`:`this.style.background='rgba(30,41,59,0.5)';this.style.color='#93c5fd'`}">
-                    Open Links <i class="fa-solid fa-arrow-pointer text-xs"></i>
-                </div>
-            </div>
-        `;
-        linksContainer.appendChild(card);
-        if(isAdmin) setupDragDrop(card,data.id);
+      }
+      if(!e.target.closest('.btn-action'))window.openViewModal(data.id);
     });
+    card.addEventListener('mouseenter',e=>showLinkPreview(e,data));
+    card.addEventListener('mouseleave',hideLinkPreview);
+
+    const safeLogo=data.logo||`https://www.google.com/s2/favicons?domain=${data.mainUrl}&sz=128`;
+    const clicks=data.clickCount||0;
+
+    card.innerHTML=`
+      ${ac?`<div style="position:absolute;top:0;left:0;right:0;height:3px;background:${ac};border-radius:1rem 1rem 0 0;"></div>`:''}
+      <div id="status-${data.id}"></div>
+      ${bulkMode?`<input type="checkbox" class="bulk-checkbox" ${bulkSelected.has(data.id)?'checked':''}>`:''}
+      ${data.isPinned?`<div class="pin-badge"><i class="fa-solid fa-thumbtack text-[8px] mr-0.5"></i>Pinned</div>`:''}
+      ${data.isPrivate&&isAdmin?`<div class="private-badge"><i class="fa-solid fa-lock text-[8px] mr-0.5"></i>Private</div>`:''}
+      ${data.isStarred?`<div class="absolute top-3 left-2 text-yellow-400 text-sm drop-shadow-[0_0_8px_rgba(250,204,21,.6)] z-10"><i class="fa-solid fa-star"></i></div>`:''}
+      ${isAdmin?`<div class="absolute top-1 right-1 flex gap-1 bg-gray-900/90 px-1.5 py-1 rounded-xl opacity-100 lg:opacity-0 group-hover:opacity-100 transition z-30 shadow-lg">
+        <button onclick="window.toggleStar('${data.id}')" class="btn-action ${data.isStarred?'text-yellow-400':'text-gray-400'} hover:text-yellow-300 p-1.5 rounded-lg transition" title="Star"><i class="fa-solid fa-star text-xs"></i></button>
+        <button onclick="window.editLink('${data.id}')" class="btn-action text-blue-400 hover:text-blue-300 p-1.5 rounded-lg transition" title="Edit"><i class="fa-solid fa-pen text-xs"></i></button>
+        <button onclick="window.deleteLink('${data.id}')" class="btn-action text-red-500 hover:text-red-400 p-1.5 rounded-lg transition" title="Delete"><i class="fa-solid fa-trash text-xs"></i></button>
+      </div>`:''}
+      ${clicks>0?`<div class="click-badge" style="${isAdmin?'right:85px':'right:6px'}"><i class="fa-solid fa-arrow-pointer text-[8px] mr-0.5"></i>${clicks}</div>`:''}
+      ${maintenanceMode?`<div style="position:absolute;top:0;left:0;right:0;height:2.5px;background:linear-gradient(90deg,#ef4444,#f97316);border-radius:1rem 1rem 0 0;z-index:15"></div><div style="position:absolute;top:4px;left:50%;transform:translateX(-50%);background:#ef4444;color:white;font-size:8px;font-weight:700;padding:1px 8px;border-radius:999px;z-index:15;letter-spacing:.05em;white-space:nowrap"><i class="fa-solid fa-server" style="margin-right:3px"></i>MAINTENANCE</div>`:''}
+      <div class="flex flex-col items-center mb-2 mt-5 relative">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 mb-2 bg-white/90 rounded-2xl shadow-lg flex items-center justify-center p-2 overflow-hidden transition group-hover:scale-105 z-10"${ac?` style="box-shadow:0 0 0 2px ${ac}50,0 4px 16px rgba(0,0,0,.2)"`:''}>
+          <img src="${safeLogo}" alt="${data.name||''}" loading="lazy" onerror="handleImageError(this,'${data.id}')" class="w-full h-full object-contain">
+        </div>
+        <h3 class="text-sm sm:text-base font-bold text-center text-white truncate w-full px-1 z-10">${data.name||'Unknown'}</h3>
+        ${data.description?`<p class="desc-text w-full px-1 mt-0.5">${data.description}</p>`:''}
+        <div class="mt-1 bg-gray-900/80 border border-gray-600/50 text-gray-400 px-2.5 py-0.5 rounded-full text-[10px]">${data.category||'Other'}</div>
+      </div>
+      <div class="mt-auto pt-2.5 border-t border-gray-600/20 z-10">
+        <div class="w-full text-center text-xs font-semibold py-2 rounded-lg transition flex justify-center items-center gap-1.5"
+          style="${ac?`background:${ac}20;color:${ac}`:'color:#93c5fd;background:rgba(30,41,59,.5)'}"
+          onmouseover="${ac?`this.style.background='${ac}';this.style.color='white'`:`this.style.background='#2563eb';this.style.color='white'`}"
+          onmouseout="${ac?`this.style.background='${ac}20';this.style.color='${ac}'`:`this.style.background='rgba(30,41,59,.5)';this.style.color='#93c5fd'`}">
+          Open Links <i class="fa-solid fa-arrow-pointer text-[10px]"></i>
+        </div>
+      </div>`;
+
+    linksContainer.appendChild(card);
+    if(isAdmin)setupDragDrop(card,data.id);
+  });
 }
 
-// =============================================
-// 🆕 PWA SERVICE WORKER
-// =============================================
-if('serviceWorker' in navigator) {
-    const swCode=`
-        const CACHE='linkhub-v1';
-        self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/']))));
-        self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>new Response('Offline',{status:503})))));
-    `;
-    const blob=new Blob([swCode],{type:'application/javascript'});
-    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+// ── PWA ──
+if('serviceWorker' in navigator){
+  const sw=`const C='lh-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['/']))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>new Response('Offline',{status:503})))));`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(()=>{});
 }
-
 </script>
 </body>
 </html>
