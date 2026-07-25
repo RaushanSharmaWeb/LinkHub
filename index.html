@@ -11,6 +11,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root[data-theme="dark"]{--bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--card:rgba(30,41,59,0.75);--border:rgba(255,255,255,0.08);--text:#f8fafc;--text2:#94a3b8;--input-bg:#0f172a;--input-border:#475569;--nav-border:#1e293b;--scrollbar:#475569;--modal-bg:rgba(0,0,0,0.88);--section-bg:rgba(255,255,255,0.03)}
 :root[data-theme="light"]{--bg:#f1f5f9;--bg2:#fff;--bg3:#e2e8f0;--card:rgba(255,255,255,0.9);--border:rgba(0,0,0,0.08);--text:#0f172a;--text2:#475569;--input-bg:#f8fafc;--input-border:#cbd5e1;--nav-border:#e2e8f0;--scrollbar:#94a3b8;--modal-bg:rgba(0,0,0,0.6);--section-bg:rgba(0,0,0,0.03)}
@@ -160,7 +161,9 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;tr
 
     <div class="flex flex-wrap gap-2 w-full md:w-auto justify-center md:justify-end">
       <button id="themeToggle" class="theme-btn px-3 py-2.5 rounded-xl text-sm flex items-center gap-1.5"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+      <button id="shareHubBtn" class="theme-btn px-3 py-2.5 rounded-xl text-sm flex items-center gap-1.5" title="Share LinkHub"><i class="fa-solid fa-share-nodes"></i></button>
       <button id="analyticsBtn" class="hidden theme-btn px-3 py-2.5 rounded-xl text-sm flex items-center gap-1.5" title="Analytics"><i class="fa-solid fa-chart-bar"></i></button>
+
       <!-- ADMIN ONLY buttons -->
       <button id="exportBtn" class="hidden theme-btn px-3 py-2.5 rounded-xl text-sm flex items-center gap-1.5" title="Export Backup"><i class="fa-solid fa-download"></i></button>
       <button id="importBtn" class="hidden theme-btn px-3 py-2.5 rounded-xl text-sm flex items-center gap-1.5" title="Import Backup"><i class="fa-solid fa-upload"></i></button>
@@ -234,6 +237,25 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;tr
         <button id="bulkCancelBtn" class="hidden flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-700 hover:bg-gray-600 text-white text-sm transition" onclick="cancelBulkMode()">
           <i class="fa-solid fa-xmark text-xs"></i> Cancel
         </button>
+        <!-- 🆕 Activity Log -->
+        <button onclick="openModal('activityModal')" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition" style="background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.2);color:#67e8f9">
+          <i class="fa-solid fa-clock-rotate-left text-xs"></i> Activity Log
+        </button>
+        <!-- 🆕 Broken Link Scanner -->
+        <button onclick="startBrokenLinkScan()" id="scanBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition" style="background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.2);color:#fde047">
+          <i class="fa-solid fa-stethoscope text-xs"></i> Scan Links
+        </button>
+      </div>
+      <!-- Undo bar (hidden by default) -->
+      <div id="undoBar" class="hidden flex items-center justify-between px-4 py-3 rounded-xl" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25)">
+        <div class="flex items-center gap-2 text-sm" style="color:var(--text)">
+          <i class="fa-solid fa-trash text-red-400 text-xs"></i>
+          <span id="undoMsg">Link delete ho gaya</span>
+          <div id="undoTimer" class="text-xs text-gray-500 ml-1"></div>
+        </div>
+        <button onclick="undoDelete()" class="px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-400 text-white text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i> Undo
+        </button>
       </div>
     </div>
   </div>
@@ -275,7 +297,20 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;tr
       <button onclick="closeModal('viewModal')" class="text-gray-400 hover:text-red-400 bg-gray-700 hover:bg-gray-600 rounded-full w-8 h-8 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="p-4 overflow-y-auto max-h-64 space-y-2" id="viewModalLinks"></div>
-    <div class="p-3 border-t border-gray-700 bg-gray-900">
+    <div class="p-3 border-t border-gray-700 bg-gray-900 space-y-2">
+      <!-- Copy + QR row -->
+      <div class="flex gap-2">
+        <button id="copyUrlBtn" onclick="copyModalUrl()"
+          class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition"
+          style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.25);color:#86efac">
+          <i class="fa-solid fa-copy"></i> Copy URL
+        </button>
+        <button id="qrBtn" onclick="openQR()"
+          class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition"
+          style="background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);color:#c4b5fd">
+          <i class="fa-solid fa-qrcode"></i> QR Code
+        </button>
+      </div>
       <a id="viewModalMainLink" href="#" target="_blank"
          class="w-full text-center px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition flex justify-center items-center gap-2">
         Open Website <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -310,13 +345,42 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;tr
     <div class="p-5 overflow-y-auto flex-1 space-y-4">
       <div><label class="block text-sm mb-1 text-gray-400 font-medium">Website Name *</label>
         <input type="text" id="siteName" class="w-full px-4 py-3 rounded-lg theme-input border text-base"></div>
-      <div><label class="block text-sm mb-1 text-gray-400 font-medium">Main URL *</label>
-        <input type="url" id="siteUrl" placeholder="https://example.com" class="w-full px-4 py-3 rounded-lg theme-input border text-base"></div>
-      <div><label class="block text-sm mb-1 text-gray-400 font-medium">Short Description</label>
-        <input type="text" id="siteDesc" placeholder="Kya hai ye website?" class="w-full px-4 py-3 rounded-lg theme-input border text-base"></div>
-      <div><label class="block text-sm mb-1 text-gray-400 font-medium">Category</label>
+
+      <!-- URL with duplicate detector -->
+      <div>
+        <label class="block text-sm mb-1 text-gray-400 font-medium">Main URL *</label>
+        <input type="url" id="siteUrl" placeholder="https://example.com" class="w-full px-4 py-3 rounded-lg theme-input border text-base" oninput="checkDuplicate(this.value)">
+        <div id="duplicateWarning" class="hidden mt-1.5 flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span id="duplicateMsg"></span>
+        </div>
+      </div>
+
+      <!-- Description with AI button -->
+      <div>
+        <label class="block text-sm mb-1 text-gray-400 font-medium flex items-center justify-between">
+          <span>Short Description</span>
+          <button type="button" id="aiDescBtn" onclick="generateAIDescription()" class="text-xs flex items-center gap-1 px-2 py-1 rounded-lg transition font-medium" style="background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.3);color:#c4b5fd">
+            <i class="fa-solid fa-sparkles"></i> AI Generate
+          </button>
+        </label>
+        <input type="text" id="siteDesc" placeholder="Kya hai ye website?" class="w-full px-4 py-3 rounded-lg theme-input border text-base">
+        <p id="aiDescStatus" class="text-xs mt-1 hidden"></p>
+      </div>
+
+      <!-- Category with AI suggest -->
+      <div>
+        <label class="block text-sm mb-1 text-gray-400 font-medium flex items-center justify-between">
+          <span>Category</span>
+          <button type="button" id="aiTagBtn" onclick="suggestAITag()" class="text-xs flex items-center gap-1 px-2 py-1 rounded-lg transition font-medium" style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.25);color:#86efac">
+            <i class="fa-solid fa-tag"></i> AI Suggest
+          </button>
+        </label>
         <input type="text" id="siteCategory" list="catOptions" placeholder="e.g. Coding, Govt..." class="w-full px-4 py-3 rounded-lg theme-input border text-base">
-        <datalist id="catOptions"><option value="Coding"><option value="Govt Website"><option value="Work"><option value="Entertainment"><option value="Tools"></datalist></div>
+        <datalist id="catOptions"><option value="Coding"><option value="Govt Website"><option value="Work"><option value="Entertainment"><option value="Tools"></datalist>
+        <!-- AI tag suggestions chips -->
+        <div id="aiTagSuggestions" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
+      </div>
       <div>
         <label class="block text-sm mb-1 text-gray-400 font-medium flex justify-between">
           <span>Logo URL</span>
@@ -397,6 +461,140 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;tr
   </div>
 </div>
 
+<!-- ACTIVITY LOG MODAL -->
+<div id="activityModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-4">
+  <div class="glass-card rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800/90">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Activity Log</h2>
+      <div class="flex items-center gap-2">
+        <button onclick="clearActivityLog()" class="text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded-lg transition" style="background:rgba(239,68,68,0.1)">Clear All</button>
+        <button onclick="closeModal('activityModal')" class="text-gray-400 hover:text-red-400 bg-gray-700 rounded-full w-8 h-8 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="p-4 overflow-y-auto flex-1">
+      <div id="activityList" class="space-y-2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BROKEN LINK SCANNER MODAL -->
+<div id="scanModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-4">
+  <div class="glass-card rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800/90">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-stethoscope text-yellow-400"></i> Link Health Scanner</h2>
+      <button onclick="closeModal('scanModal')" class="text-gray-400 hover:text-red-400 bg-gray-700 rounded-full w-8 h-8 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-4 overflow-y-auto flex-1 space-y-3">
+      <!-- Progress -->
+      <div id="scanProgress" class="hidden">
+        <div class="flex items-center justify-between text-xs text-gray-400 mb-1.5">
+          <span id="scanProgressText">Scanning...</span>
+          <span id="scanProgressCount">0 / 0</span>
+        </div>
+        <div class="w-full rounded-full overflow-hidden" style="height:6px;background:var(--bg3)">
+          <div id="scanProgressBar" class="h-full rounded-full transition-all duration-300" style="width:0%;background:linear-gradient(90deg,#3b82f6,#8b5cf6)"></div>
+        </div>
+      </div>
+      <!-- Summary -->
+      <div id="scanSummary" class="hidden grid grid-cols-3 gap-2">
+        <div class="text-center p-2 rounded-xl" style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2)">
+          <div id="scanOkCount" class="text-xl font-black text-green-400">0</div>
+          <div class="text-xs text-gray-400">✅ OK</div>
+        </div>
+        <div class="text-center p-2 rounded-xl" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2)">
+          <div id="scanDeadCount" class="text-xl font-black text-red-400">0</div>
+          <div class="text-xs text-gray-400">❌ Dead</div>
+        </div>
+        <div class="text-center p-2 rounded-xl" style="background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.2)">
+          <div id="scanSlowCount" class="text-xl font-black text-yellow-400">0</div>
+          <div class="text-xs text-gray-400">⚠️ Slow</div>
+        </div>
+      </div>
+      <!-- Results list -->
+      <div id="scanResultsList" class="space-y-2"></div>
+      <!-- Re-scan button -->
+      <button id="rescanBtn" class="hidden w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition" style="background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.25);color:#fde047" onclick="startBrokenLinkScan()">
+        <i class="fa-solid fa-rotate"></i> Re-scan
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- QR CODE MODAL -->
+<div id="qrModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-4">
+  <div class="glass-card rounded-2xl w-full max-w-xs shadow-2xl overflow-hidden">
+    <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800/90">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-qrcode text-purple-400"></i> QR Code</h2>
+      <button onclick="closeModal('qrModal')" class="text-gray-400 hover:text-red-400 bg-gray-700 rounded-full w-8 h-8 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6 flex flex-col items-center gap-4">
+      <div id="qrContainer" class="bg-white p-3 rounded-2xl shadow-lg"></div>
+      <p id="qrSiteName" class="text-sm font-semibold text-center" style="color:var(--text)"></p>
+      <p id="qrUrl" class="text-xs text-center text-blue-400 break-all"></p>
+      <button onclick="downloadQR()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition">
+        <i class="fa-solid fa-download"></i> Download QR
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE HUB MODAL -->
+<div id="shareModal" class="hidden fixed inset-0 modal-overlay backdrop-blur-sm flex items-center justify-center z-50 p-4">
+  <div class="glass-card rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+    <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800/90">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-share-nodes text-blue-400"></i> Share LinkHub</h2>
+      <button onclick="closeModal('shareModal')" class="text-gray-400 hover:text-red-400 bg-gray-700 rounded-full w-8 h-8 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-5 space-y-4">
+      <!-- Public link -->
+      <div>
+        <div class="text-xs font-semibold text-gray-400 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-globe text-green-400 text-[10px]"></i> Public LinkHub URL</div>
+        <div class="flex gap-2">
+          <input id="shareUrlInput" readonly class="flex-1 px-3 py-2.5 rounded-xl theme-input border text-xs font-mono" value="">
+          <button onclick="copyShareUrl()" id="copyShareBtn" class="px-3 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-1.5 flex-shrink-0"
+            style="background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);color:#86efac">
+            <i class="fa-solid fa-copy"></i>
+          </button>
+        </div>
+        <p class="text-xs text-gray-500 mt-1.5">Ye link share karo — sirf public links dikhenge</p>
+      </div>
+
+      <!-- QR of hub -->
+      <div>
+        <div class="text-xs font-semibold text-gray-400 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-qrcode text-purple-400 text-[10px]"></i> LinkHub QR Code</div>
+        <div class="flex items-center gap-4">
+          <div id="shareQrContainer" class="bg-white p-2 rounded-xl shadow flex-shrink-0"></div>
+          <div class="space-y-2 flex-1">
+            <button onclick="downloadShareQR()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium transition">
+              <i class="fa-solid fa-download"></i> Download QR
+            </button>
+            <button onclick="shareNative()" id="nativeShareBtn" class="hidden w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium transition"
+              style="background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);color:#93c5fd">
+              <i class="fa-solid fa-share"></i> Share via...
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Social share -->
+      <div>
+        <div class="text-xs font-semibold text-gray-400 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-paper-plane text-blue-400 text-[10px]"></i> Share on Social</div>
+        <div class="flex gap-2">
+          <button onclick="shareOn('whatsapp')" class="flex-1 py-2 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1.5" style="background:rgba(37,211,102,0.12);border:1px solid rgba(37,211,102,0.25);color:#4ade80">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+          </button>
+          <button onclick="shareOn('telegram')" class="flex-1 py-2 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1.5" style="background:rgba(36,161,222,0.12);border:1px solid rgba(36,161,222,0.25);color:#38bdf8">
+            <i class="fa-brands fa-telegram"></i> Telegram
+          </button>
+          <button onclick="shareOn('twitter')" class="flex-1 py-2 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1.5" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#e2e8f0">
+            <i class="fa-brands fa-x-twitter"></i> X
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- LINK PREVIEW TOOLTIP -->
 <div id="globalPreviewTooltip">
   <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
@@ -465,7 +663,7 @@ document.getElementById('themeToggle').onclick=()=>{applyTheme(currentTheme==='d
 // ── KEYBOARD SHORTCUTS ──
 document.addEventListener('keydown',e=>{
   if(e.key==='/'&&document.activeElement!==searchInput&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();searchInput.focus();searchInput.select();}
-  if(e.key==='Escape')['viewModal','loginModal','addModal','analyticsModal','importModal'].forEach(id=>{if(!document.getElementById(id).classList.contains('hidden'))closeModal(id);});
+  if(e.key==='Escape')['viewModal','loginModal','addModal','analyticsModal','importModal','qrModal','shareModal','activityModal','scanModal'].forEach(id=>{if(!document.getElementById(id).classList.contains('hidden'))closeModal(id);});
 });
 searchInput.addEventListener('focus',()=>document.getElementById('searchHint').style.opacity='0');
 searchInput.addEventListener('blur',()=>document.getElementById('searchHint').style.opacity='1');
@@ -485,7 +683,7 @@ window.closeModal=(id)=>{
   if(id==='importModal'){importData=null;document.getElementById('importPreview').classList.add('hidden');document.getElementById('confirmImportBtn').classList.add('hidden');}
 };
 window.openModal=(id)=>{document.getElementById(id).classList.remove('hidden');document.body.style.overflow='hidden';};
-['viewModal','loginModal','addModal','analyticsModal','importModal'].forEach(id=>{
+['viewModal','loginModal','addModal','analyticsModal','importModal','qrModal','shareModal','activityModal','scanModal'].forEach(id=>{
   document.getElementById(id).addEventListener('click',e=>{if(e.target===document.getElementById(id))closeModal(id);});
 });
 
@@ -665,6 +863,7 @@ document.getElementById('confirmImportBtn').onclick=async()=>{
       added++;
     }catch(e){skipped++;}
   }
+  logActivity('import', `${added} links`);
   showToast(`${added} links import ho gaye!${skipped>0?` (${skipped} skip)`:''}`, 'success');
   closeModal('importModal');
 };
@@ -702,8 +901,222 @@ window.handleImageError=(img,cardId)=>{
 document.getElementById('viewModalLogo').onerror=function(){this.onerror=null;this.src='https://ui-avatars.com/api/?name=?&background=ef4444&color=fff&size=64';document.getElementById('modalMaintenanceBadge').classList.remove('hidden');};
 
 // ── STAR / EDIT / DELETE ──
-window.toggleStar=async id=>{const item=allLinksData.find(l=>l.id===id);if(item){try{await update(ref(db,'websites/'+id),{isStarred:!item.isStarred});showToast(item.isStarred?'Star removed':'Starred! ⭐',item.isStarred?'info':'success');}catch(e){showToast(e.message,'error');}}};
-window.deleteLink=async id=>{const item=allLinksData.find(l=>l.id===id);if(confirm(`"${item?.name}" delete karna chahte ho?`)){try{await remove(ref(db,'websites/'+id));showToast('Deleted','info');}catch(e){showToast(e.message,'error');}}};
+window.toggleStar=async id=>{
+  const item=allLinksData.find(l=>l.id===id);
+  if(item){
+    try{
+      await update(ref(db,'websites/'+id),{isStarred:!item.isStarred});
+      logActivity(item.isStarred?'unstar':'star', item.name);
+      showToast(item.isStarred?'Star removed':'Starred! ⭐',item.isStarred?'info':'success');
+    }catch(e){showToast(e.message,'error');}
+  }
+};
+
+// ── 🆕 UNDO DELETE ──
+let undoTimer = null;
+let pendingDelete = null; // { id, data, timeoutId }
+
+window.deleteLink = async (id) => {
+  const item = allLinksData.find(l => l.id === id);
+  if (!item) return;
+  // If there's already a pending undo, commit it first
+  if (pendingDelete) await commitDelete();
+
+  try {
+    await remove(ref(db, 'websites/' + id));
+    pendingDelete = { id, data: { ...item } };
+    logActivity('delete', item.name);
+    showUndoBar(`"${item.name}" delete ho gaya`);
+    // Auto-commit after 8 seconds (no re-add needed, already deleted — undo will re-push)
+    pendingDelete.timeoutId = setTimeout(() => {
+      pendingDelete = null;
+      hideUndoBar();
+    }, 8000);
+  } catch(e) { showToast('Delete failed: ' + e.message, 'error'); }
+};
+
+window.undoDelete = async () => {
+  if (!pendingDelete) return;
+  clearTimeout(pendingDelete.timeoutId);
+  const { id, data } = pendingDelete;
+  pendingDelete = null;
+  hideUndoBar();
+  try {
+    const { id: _id, ...cleanData } = data;
+    await push(ref(db, 'websites'), cleanData);
+    logActivity('restore', data.name);
+    showToast(`"${data.name}" restore ho gaya!`, 'success');
+  } catch(e) { showToast('Undo failed: ' + e.message, 'error'); }
+};
+
+async function commitDelete() {
+  if (!pendingDelete) return;
+  clearTimeout(pendingDelete.timeoutId);
+  pendingDelete = null;
+  hideUndoBar();
+}
+
+function showUndoBar(msg) {
+  const bar = document.getElementById('undoBar');
+  const msgEl = document.getElementById('undoMsg');
+  if (!bar || !msgEl) return;
+  msgEl.textContent = msg;
+  bar.classList.remove('hidden');
+  // Countdown
+  let secs = 8;
+  const timerEl = document.getElementById('undoTimer');
+  if (timerEl) timerEl.textContent = `(${secs}s)`;
+  if (undoTimer) clearInterval(undoTimer);
+  undoTimer = setInterval(() => {
+    secs--;
+    if (timerEl) timerEl.textContent = secs > 0 ? `(${secs}s)` : '';
+    if (secs <= 0) { clearInterval(undoTimer); hideUndoBar(); }
+  }, 1000);
+}
+function hideUndoBar() {
+  clearInterval(undoTimer);
+  const bar = document.getElementById('undoBar');
+  if (bar) bar.classList.add('hidden');
+}
+
+// ── 🆕 ACTIVITY LOG ──
+const MAX_LOG = 50;
+function getActivityLog() {
+  try { return JSON.parse(localStorage.getItem('lhActivityLog') || '[]'); } catch { return []; }
+}
+function saveActivityLog(log) {
+  try { localStorage.setItem('lhActivityLog', JSON.stringify(log.slice(0, MAX_LOG))); } catch {}
+}
+function logActivity(action, name) {
+  const log = getActivityLog();
+  const icons = { add:'fa-plus text-green-400', edit:'fa-pen text-blue-400', delete:'fa-trash text-red-400', star:'fa-star text-yellow-400', unstar:'fa-star text-gray-500', restore:'fa-rotate-left text-purple-400', import:'fa-upload text-cyan-400' };
+  log.unshift({ action, name, ts: Date.now(), icon: icons[action] || 'fa-circle text-gray-400' });
+  saveActivityLog(log);
+}
+
+function renderActivityLog() {
+  const log = getActivityLog();
+  const container = document.getElementById('activityList');
+  if (!log.length) {
+    container.innerHTML = '<div class="text-center text-gray-500 py-8"><i class="fa-solid fa-inbox text-3xl mb-3 block"></i>Koi activity nahi abhi tak</div>';
+    return;
+  }
+  container.innerHTML = log.map(entry => {
+    const d = new Date(entry.ts);
+    const timeStr = d.toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+    const actionLabels = { add:'Added', edit:'Edited', delete:'Deleted', star:'Starred', unstar:'Unstarred', restore:'Restored', import:'Imported' };
+    return `<div class="flex items-center gap-3 px-3 py-2.5 rounded-xl" style="background:var(--section-bg);border:1px solid var(--border)">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style="background:var(--bg3)">
+        <i class="fa-solid ${entry.icon} text-xs"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-medium truncate" style="color:var(--text)">${actionLabels[entry.action]||entry.action}: <span class="font-bold">${entry.name||'Unknown'}</span></div>
+        <div class="text-xs text-gray-500">${timeStr}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.clearActivityLog = () => {
+  localStorage.removeItem('lhActivityLog');
+  renderActivityLog();
+  showToast('Activity log clear ho gaya', 'info');
+};
+
+document.getElementById('activityModal').addEventListener('transitionend', renderActivityLog);
+// Render when opened
+const _origOpenModal = window.openModal;
+window.openModal = (id) => {
+  _origOpenModal(id);
+  if (id === 'activityModal') renderActivityLog();
+};
+
+// ── 🆕 BROKEN LINK SCANNER ──
+let scanAborted = false;
+
+window.startBrokenLinkScan = async () => {
+  if (!isAdmin) { showToast('Admin login zaroori hai', 'warning'); return; }
+  const links = allLinksData.filter(d => d.mainUrl);
+  if (!links.length) { showToast('Koi links nahi scan karne ke liye', 'warning'); return; }
+
+  scanAborted = false;
+  openModal('scanModal');
+
+  const progressEl = document.getElementById('scanProgress');
+  const progressBar = document.getElementById('scanProgressBar');
+  const progressText = document.getElementById('scanProgressText');
+  const progressCount = document.getElementById('scanProgressCount');
+  const summaryEl = document.getElementById('scanSummary');
+  const resultsList = document.getElementById('scanResultsList');
+  const rescanBtn = document.getElementById('rescanBtn');
+
+  progressEl.classList.remove('hidden');
+  summaryEl.classList.add('hidden');
+  rescanBtn.classList.add('hidden');
+  resultsList.innerHTML = '';
+
+  let okCount = 0, deadCount = 0, slowCount = 0;
+  const results = [];
+
+  for (let i = 0; i < links.length; i++) {
+    if (scanAborted) break;
+    const item = links[i];
+    progressCount.textContent = `${i+1} / ${links.length}`;
+    progressText.textContent = `Checking: ${item.name}`;
+    progressBar.style.width = `${Math.round(((i+1)/links.length)*100)}%`;
+
+    // Use image/fetch ping via no-cors — just checks reachability
+    const start = Date.now();
+    let status = 'ok';
+    try {
+      const ctrl = new AbortController();
+      const timeout = setTimeout(() => ctrl.abort(), 5000);
+      await fetch(item.mainUrl, { method:'HEAD', mode:'no-cors', signal: ctrl.signal });
+      clearTimeout(timeout);
+      const elapsed = Date.now() - start;
+      status = elapsed > 3000 ? 'slow' : 'ok';
+    } catch(e) {
+      status = e.name === 'AbortError' ? 'slow' : 'dead';
+    }
+
+    if (status === 'ok') okCount++;
+    else if (status === 'dead') deadCount++;
+    else slowCount++;
+
+    results.push({ item, status, elapsed: Date.now() - start });
+
+    // Live result card
+    const color = { ok:'rgba(34,197,94,0.1)', dead:'rgba(239,68,68,0.1)', slow:'rgba(234,179,8,0.1)' }[status];
+    const borderColor = { ok:'rgba(34,197,94,0.25)', dead:'rgba(239,68,68,0.25)', slow:'rgba(234,179,8,0.25)' }[status];
+    const icon = { ok:'fa-circle-check text-green-400', dead:'fa-circle-xmark text-red-400', slow:'fa-clock text-yellow-400' }[status];
+    const label = { ok:'Online', dead:'Dead / Unreachable', slow:'Slow / Timeout' }[status];
+
+    resultsList.innerHTML += `<div class="flex items-center gap-3 px-3 py-2 rounded-xl" style="background:${color};border:1px solid ${borderColor}">
+      <i class="fa-solid ${icon} text-sm flex-shrink-0"></i>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-semibold truncate" style="color:var(--text)">${item.name}</div>
+        <div class="text-xs text-gray-500 truncate">${item.mainUrl}</div>
+      </div>
+      <span class="text-xs flex-shrink-0 font-medium" style="color:${status==='ok'?'#4ade80':status==='dead'?'#f87171':'#fbbf24'}">${label}</span>
+    </div>`;
+
+    // Small delay to not hammer too fast
+    await new Promise(r => setTimeout(r, 300));
+  }
+
+  // Show summary
+  document.getElementById('scanOkCount').textContent = okCount;
+  document.getElementById('scanDeadCount').textContent = deadCount;
+  document.getElementById('scanSlowCount').textContent = slowCount;
+  progressEl.classList.add('hidden');
+  summaryEl.classList.remove('hidden');
+  rescanBtn.classList.remove('hidden');
+  progressText.textContent = 'Scan complete!';
+
+  logActivity('scan', `${links.length} links`);
+  showToast(`Scan done! ✅${okCount} OK  ❌${deadCount} Dead  ⚠️${slowCount} Slow`, deadCount > 0 ? 'warning' : 'success');
+};
+
 
 // ── COLOR SWATCHES ──
 const COLORS=[{v:'',bg:'#334155',n:'None'},{v:'#3b82f6',bg:'#3b82f6',n:'Blue'},{v:'#8b5cf6',bg:'#8b5cf6',n:'Purple'},{v:'#22c55e',bg:'#22c55e',n:'Green'},{v:'#ef4444',bg:'#ef4444',n:'Red'},{v:'#f97316',bg:'#f97316',n:'Orange'},{v:'#ec4899',bg:'#ec4899',n:'Pink'},{v:'#eab308',bg:'#eab308',n:'Yellow'},{v:'#06b6d4',bg:'#06b6d4',n:'Cyan'}];
@@ -780,9 +1193,11 @@ document.getElementById('saveLinkBtn').onclick=async()=>{
     if(editingId){
       const ex=allLinksData.find(i=>i.id===editingId);
       await update(ref(db,'websites/'+editingId),{name,mainUrl:url,logo,category,description,sublinks,cardColor,isPrivate,isPinned,isStarred:!!ex?.isStarred,clickCount:ex?.clickCount||0});
+      logActivity('edit', name);
       showToast(`"${name}" updated!`,'success');
     }else{
       await push(ref(db,'websites'),{name,mainUrl:url,logo,category,description,sublinks,cardColor,isPrivate,isPinned,isStarred:false,clickCount:0,createdAt:Date.now()});
+      logActivity('add', name);
       showToast(`"${name}" added!`,'success');
     }
     closeModal('addModal');
@@ -1004,6 +1419,310 @@ function renderLinks(){
     if(isAdmin)setupDragDrop(card,data.id);
   });
 }
+
+// ══════════════════════════════════════
+// 🔗 SHARING FEATURES
+// ══════════════════════════════════════
+
+// Current link being viewed in modal
+let currentViewId = null;
+
+// ── COPY URL (from view modal) ──
+window.copyModalUrl = async () => {
+  const link = document.getElementById('viewModalMainLink').href;
+  if (!link || link === '#') { showToast('Koi URL nahi hai', 'warning'); return; }
+  try {
+    await navigator.clipboard.writeText(link);
+    const btn = document.getElementById('copyUrlBtn');
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+    btn.style.color = '#4ade80';
+    setTimeout(() => { btn.innerHTML = '<i class="fa-solid fa-copy"></i> Copy URL'; btn.style.color = '#86efac'; }, 2000);
+    showToast('URL copy ho gaya!', 'success');
+  } catch { showToast('Copy nahi hua', 'error'); }
+};
+
+// ── QR CODE GENERATOR (for individual link) ──
+let qrInstance = null;
+let shareQrInstance = null;
+
+window.openQR = () => {
+  const link = document.getElementById('viewModalMainLink').href;
+  const name = document.getElementById('viewModalTitle').textContent;
+  if (!link || link === '#') { showToast('Koi URL nahi', 'warning'); return; }
+
+  document.getElementById('qrSiteName').textContent = name;
+  document.getElementById('qrUrl').textContent = link;
+
+  const container = document.getElementById('qrContainer');
+  container.innerHTML = '';
+  try {
+    qrInstance = new QRCode(container, {
+      text: link, width: 180, height: 180,
+      colorDark: '#0f172a', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  } catch(e) {
+    // fallback — Google Charts API
+    container.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(link)}" width="180" height="180" style="border-radius:8px">`;
+  }
+  closeModal('viewModal');
+  openModal('qrModal');
+};
+
+window.downloadQR = () => {
+  const container = document.getElementById('qrContainer');
+  const canvas = container.querySelector('canvas');
+  const img = container.querySelector('img');
+  const name = document.getElementById('qrSiteName').textContent || 'qrcode';
+  if (canvas) {
+    const a = document.createElement('a');
+    a.download = `${name}_QR.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    showToast('QR download ho gaya!', 'success');
+  } else if (img) {
+    window.open(img.src, '_blank');
+  }
+};
+
+// ── SHARE HUB MODAL ──
+document.getElementById('shareHubBtn').addEventListener('click', () => {
+  const hubUrl = window.location.href.split('?')[0];
+  document.getElementById('shareUrlInput').value = hubUrl;
+
+  // QR for hub URL
+  const sqc = document.getElementById('shareQrContainer');
+  sqc.innerHTML = '';
+  try {
+    shareQrInstance = new QRCode(sqc, {
+      text: hubUrl, width: 100, height: 100,
+      colorDark: '#0f172a', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } catch {
+    sqc.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(hubUrl)}" width="100" height="100" style="border-radius:6px">`;
+  }
+
+  // Native share API
+  if (navigator.share) {
+    document.getElementById('nativeShareBtn').classList.remove('hidden');
+  }
+
+  openModal('shareModal');
+});
+
+window.copyShareUrl = async () => {
+  const url = document.getElementById('shareUrlInput').value;
+  try {
+    await navigator.clipboard.writeText(url);
+    const btn = document.getElementById('copyShareBtn');
+    btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+    btn.style.color = '#4ade80';
+    setTimeout(() => { btn.innerHTML = '<i class="fa-solid fa-copy"></i>'; btn.style.color = '#86efac'; }, 2000);
+    showToast('LinkHub URL copy ho gaya!', 'success');
+  } catch { showToast('Copy nahi hua', 'error'); }
+};
+
+window.downloadShareQR = () => {
+  const sqc = document.getElementById('shareQrContainer');
+  const canvas = sqc.querySelector('canvas');
+  const img = sqc.querySelector('img');
+  if (canvas) {
+    const a = document.createElement('a'); a.download = 'LinkHub_QR.png'; a.href = canvas.toDataURL('image/png'); a.click();
+    showToast('QR download ho gaya!', 'success');
+  } else if (img) { window.open(img.src, '_blank'); }
+};
+
+window.shareNative = async () => {
+  const url = document.getElementById('shareUrlInput').value;
+  try {
+    await navigator.share({ title: 'LinkHub', text: 'Mere saare important links ek jagah!', url });
+  } catch(e) { if(e.name !== 'AbortError') showToast('Share nahi ho saka', 'error'); }
+};
+
+window.shareOn = (platform) => {
+  const url = encodeURIComponent(document.getElementById('shareUrlInput').value);
+  const text = encodeURIComponent('Mere saare important links ek jagah! 🔗');
+  const links = {
+    whatsapp: `https://wa.me/?text=${text}%20${url}`,
+    telegram: `https://t.me/share/url?url=${url}&text=${text}`,
+    twitter:  `https://twitter.com/intent/tweet?text=${text}&url=${url}`,
+  };
+  if (links[platform]) window.open(links[platform], '_blank');
+};
+
+// ══════════════════════════════════════
+// 🤖 AI FEATURES — GEMINI
+// ══════════════════════════════════════
+
+const GEMINI_KEY = 'AIzaSyDNqZanl39q1wZdWBozONmtG-aWY-4vgCg'; // ← Apni Gemini API key yahan daalo (aistudio.google.com se lena)
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_KEY}`;
+
+async function callGemini(prompt) {
+  const res = await fetch(GEMINI_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { maxOutputTokens: 200, temperature: 0.4 }
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err?.error?.message || 'Gemini API error');
+  }
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+}
+
+// ── 1. AI DESCRIPTION GENERATOR ──
+window.generateAIDescription = async () => {
+  const url = document.getElementById('siteUrl').value.trim();
+  const name = document.getElementById('siteName').value.trim();
+  if (!url && !name) { showToast('Pehle URL ya Name daalo', 'warning'); return; }
+
+  const btn = document.getElementById('aiDescBtn');
+  const statusEl = document.getElementById('aiDescStatus');
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+  btn.style.pointerEvents = 'none';
+  statusEl.classList.remove('hidden');
+  statusEl.style.color = '#94a3b8';
+  statusEl.textContent = '🤖 Gemini soch raha hai...';
+
+  try {
+    const prompt = `You are a helpful assistant. Given this website:
+Name: "${name || 'Unknown'}"
+URL: "${url || 'Unknown'}"
+
+Write a SHORT, clear description (max 12 words) of what this website is about.
+- Write in simple English
+- No quotes, no punctuation at end
+- Just the description text, nothing else`;
+
+    const result = await callGemini(prompt);
+    // Clean up result
+    const clean = result.replace(/^["']|["']$/g, '').replace(/\.$/, '').trim();
+    document.getElementById('siteDesc').value = clean;
+    statusEl.style.color = '#4ade80';
+    statusEl.textContent = '✅ AI description ready!';
+    showToast('Description generate ho gaya!', 'success');
+  } catch(e) {
+    statusEl.style.color = '#f87171';
+    statusEl.textContent = '❌ Error: ' + e.message;
+    showToast('AI error: ' + e.message, 'error');
+  } finally {
+    btn.innerHTML = '<i class="fa-solid fa-sparkles"></i> AI Generate';
+    btn.style.pointerEvents = '';
+    setTimeout(() => statusEl.classList.add('hidden'), 4000);
+  }
+};
+
+// ── 2. AI TAG SUGGESTER ──
+window.suggestAITag = async () => {
+  const url = document.getElementById('siteUrl').value.trim();
+  const name = document.getElementById('siteName').value.trim();
+  const desc = document.getElementById('siteDesc').value.trim();
+  if (!url && !name) { showToast('Pehle URL ya Name daalo', 'warning'); return; }
+
+  const btn = document.getElementById('aiTagBtn');
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+  btn.style.pointerEvents = 'none';
+
+  // Existing categories for context
+  const existingCats = [...new Set(allLinksData.map(d => d.category || 'Other'))].join(', ');
+
+  try {
+    const prompt = `You are a website categorization assistant.
+Website info:
+Name: "${name}"
+URL: "${url}"
+Description: "${desc}"
+Existing categories in the system: ${existingCats || 'None yet'}
+
+Suggest exactly 3 category tags for this website.
+Rules:
+- Short (1-2 words each)
+- Prefer existing categories if they fit
+- Return ONLY a comma-separated list like: Coding, Tools, Work
+- No explanation, no numbering, nothing else`;
+
+    const result = await callGemini(prompt);
+    const tags = result.split(',').map(t => t.trim()).filter(Boolean).slice(0, 3);
+
+    // Show as clickable chips
+    const chipsEl = document.getElementById('aiTagSuggestions');
+    chipsEl.classList.remove('hidden');
+    chipsEl.innerHTML = tags.map(tag =>
+      `<button type="button" onclick="selectTag('${tag}')"
+        class="px-3 py-1.5 rounded-full text-xs font-medium transition"
+        style="background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);color:#86efac;cursor:pointer"
+        onmouseover="this.style.background='rgba(34,197,94,0.3)'"
+        onmouseout="this.style.background='rgba(34,197,94,0.15)'">
+        <i class="fa-solid fa-tag text-[10px] mr-1"></i>${tag}
+      </button>`
+    ).join('');
+    showToast('Tags suggest ho gaye — click karke select karo!', 'success');
+  } catch(e) {
+    showToast('Tag suggest error: ' + e.message, 'error');
+  } finally {
+    btn.innerHTML = '<i class="fa-solid fa-tag"></i> AI Suggest';
+    btn.style.pointerEvents = '';
+  }
+};
+
+window.selectTag = (tag) => {
+  document.getElementById('siteCategory').value = tag;
+  document.getElementById('aiTagSuggestions').classList.add('hidden');
+  showToast(`Category set: "${tag}"`, 'info');
+};
+
+// ── 3. DUPLICATE DETECTOR ──
+let dupCheckTimer = null;
+window.checkDuplicate = (inputUrl) => {
+  clearTimeout(dupCheckTimer);
+  const warningEl = document.getElementById('duplicateWarning');
+  const msgEl = document.getElementById('duplicateMsg');
+  if (!inputUrl || inputUrl.length < 8) { warningEl.classList.add('hidden'); return; }
+
+  dupCheckTimer = setTimeout(() => {
+    let inputDomain = '';
+    try { inputDomain = new URL(inputUrl).hostname.replace('www.', '').toLowerCase(); } catch { return; }
+    if (!inputDomain) return;
+
+    // Check exact URL match
+    const exactMatch = allLinksData.find(d =>
+      d.id !== editingId && d.mainUrl && d.mainUrl.trim() === inputUrl.trim()
+    );
+    // Check same domain match
+    const domainMatch = !exactMatch && allLinksData.find(d => {
+      if (d.id === editingId) return false;
+      try { return new URL(d.mainUrl || '').hostname.replace('www.', '').toLowerCase() === inputDomain; }
+      catch { return false; }
+    });
+
+    if (exactMatch) {
+      warningEl.classList.remove('hidden');
+      msgEl.textContent = `⚠️ Exact same URL already hai: "${exactMatch.name}"`;
+    } else if (domainMatch) {
+      warningEl.classList.remove('hidden');
+      msgEl.textContent = `💡 Same domain already hai: "${domainMatch.name}" — duplicate ho sakta hai`;
+    } else {
+      warningEl.classList.add('hidden');
+    }
+  }, 500);
+};
+
+// Clear AI suggestions when modal closes
+const _baseCloseModal = window.closeModal;
+window.closeModal = (id) => {
+  _baseCloseModal(id);
+  if (id === 'addModal') {
+    document.getElementById('duplicateWarning')?.classList.add('hidden');
+    document.getElementById('aiTagSuggestions')?.classList.add('hidden');
+    const statusEl = document.getElementById('aiDescStatus');
+    if (statusEl) statusEl.classList.add('hidden');
+  }
+};
 
 // ── PWA ──
 if('serviceWorker' in navigator){
