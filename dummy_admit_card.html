@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bihar School Examination Board - Dummy Reg Card</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* --- Government Site Reset & Base CSS --- */
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Jab iframe khulega tab website gayab aur iframe full screen */
+        body.iframe-active #main-website { display: none; }
+        body.iframe-active #resultArea { display: block; }
+        
+        /* --- Top Bar --- */
+        .top-bar {
+            background-color: #8b0000; /* Dark Maroon */
+            color: white;
+            font-size: 12px;
+            padding: 5px 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .top-bar a { color: white; text-decoration: none; margin-left: 15px; }
+
+        /* --- Header Section --- */
+        .header-main {
+            background-color: #ffffff;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 3px solid #003366; /* Dark Blue */
+        }
+        .header-logo { width: 90px; height: auto; margin-right: 20px; }
+        .header-title { flex-grow: 1; }
+        .header-title h1 {
+            color: #d32f2f;
+            margin: 0;
+            font-size: 26px;
+            font-weight: bold;
+        }
+        .header-title h2 {
+            color: #003366;
+            margin: 5px 0 0 0;
+            font-size: 18px;
+            font-weight: bold;
+            font-family: "Times New Roman", Times, serif;
+        }
+
+        /* --- Navbar --- */
+        .navbar {
+            background-color: #003366;
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* --- Marquee (Scrolling Text) --- */
+        .news-ticker {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 8px 10px;
+            font-size: 14px;
+            border-bottom: 1px solid #ffeeba;
+            font-weight: bold;
+            display: flex;
+        }
+        .news-ticker span {
+            background-color: #dc3545;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            margin-right: 10px;
+            font-size: 12px;
+        }
+
+        /* --- Main Content Area --- */
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+
+        /* --- Classic Panel Form --- */
+        .panel {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .panel-heading {
+            background-color: #f5f5f5;
+            border-bottom: 1px solid #ddd;
+            padding: 12px 15px;
+            color: #333;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .panel-body { padding: 25px; }
+
+        /* Form Controls */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        .form-row label {
+            flex: 0 0 30%;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-row .input-wrapper {
+            flex: 0 0 70%;
+        }
+        .form-control {
+            width: 100%;
+            padding: 6px 12px;
+            font-size: 14px;
+            line-height: 1.4;
+            color: #555;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 3px; /* Classic slight radius */
+            box-sizing: border-box;
+        }
+        .form-control:focus {
+            border-color: #66afe9;
+            outline: 0;
+            box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102, 175, 233, .6);
+        }
+        .required { color: red; }
+
+        /* Buttons */
+        .btn-container { text-align: center; margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px; }
+        .btn {
+            background-color: #5cb85c;
+            border: 1px solid #4cae4c;
+            color: white;
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 3px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn:hover { background-color: #449d44; }
+        .btn-reset {
+            background-color: #d9534f;
+            border-color: #d43f3a;
+        }
+        .btn-reset:hover { background-color: #c9302c; }
+
+        /* Footer */
+        .footer {
+            background-color: #222;
+            color: #ccc;
+            text-align: center;
+            padding: 15px;
+            font-size: 12px;
+            margin-top: 50px;
+            border-top: 3px solid #8b0000;
+        }
+
+        /* --- Full Screen Iframe Result Area --- */
+        #resultArea {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 600px) {
+            .form-row label, .form-row .input-wrapper { flex: 0 0 100%; margin-bottom: 5px; }
+            .header-main { flex-direction: column; text-align: center; }
+            .header-logo { margin: 0 0 10px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==============================================
+         1. MAIN WEBSITE AREA (Original Look)
+    =============================================== -->
+    <div id="main-website">
+        
+        <!-- Top Govt Bar -->
+        <div class="top-bar">
+            <div>Govt. of Bihar</div>
+            <div>
+                <i class="fa-solid fa-phone"></i> Helpdesk: 0612-2230009 
+                <a href="#">Skip to Main Content</a>
+            </div>
+        </div>
+
+        <!-- Official Header -->
+        <div class="header-main">
+            <img src="https://intermediate.biharboardonline.com/assets/img/bsebimage.jpg" alt="BSEB Logo" class="header-logo">
+            <div class="header-title">
+                <h1>बिहार विद्यालय परीक्षा समिति, पटना</h1>
+                <h2>BIHAR SCHOOL EXAMINATION BOARD, PATNA</h2>
+            </div>
+        </div>
+
+        <!-- Blue Navbar -->
+        <div class="navbar">
+            <i class="fa-solid fa-house"></i> Home &nbsp; | &nbsp; About Us &nbsp; | &nbsp; Circulars &nbsp; | &nbsp; Contact Us
+        </div>
+
+        <!-- News Ticker -->
+        <div class="news-ticker">
+            <span>NEW</span> 
+            <marquee behavior="scroll" direction="left" scrollamount="5">
+                Download Dummy Registration Card for Intermediate Annual Examination is live now. Students can verify their details and contact their respective college/school for any corrections.
+            </marquee>
+        </div>
+
+        <!-- Main Form Container -->
+        <div class="container">
+            <div class="panel">
+                <div class="panel-heading">
+                    <i class="fa-solid fa-download"></i> Student Login - Download Dummy Registration Card
+                </div>
+                <div class="panel-body">
+                    <form id="regCardForm">
+                        
+                        <div class="form-row">
+                            <label>College Code <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <input type="number" id="collegeCode" class="form-control" placeholder="Enter 5 Digit College Code" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Faculty <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <select id="faculty" class="form-control" required>
+                                    <option value="" disabled selected>-- Select Faculty --</option>
+                                    <option value="1">Science</option>
+                                    <option value="2">Arts</option>
+                                    <option value="3">Commerce</option>
+                                    <option value="4">Vocational</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Student Name <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <input type="text" id="studentName" class="form-control" placeholder="Enter Student Name" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Father's Name <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <input type="text" id="fatherName" class="form-control" placeholder="Enter Father's Name" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Date of Birth <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <input type="date" id="dob" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="btn-container">
+                            <button type="submit" class="btn">View / Print</button>
+                            <button type="reset" class="btn btn-reset">Clear</button>
+                        </div>
+                        
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Official Footer -->
+        <div class="footer">
+            &copy; 2024-2026 Bihar School Examination Board. All Rights Reserved.<br>
+            Designed & Developed by IT Cell, BSEB.
+        </div>
+    </div>
+
+    <!-- ==============================================
+         2. RESULT AREA (Full Screen Iframe)
+    =============================================== -->
+    <div id="resultArea">
+        <iframe id="admitCardFrame" src=""></iframe>
+    </div>
+
+    <!-- ==============================================
+         3. JAVASCRIPT
+    =============================================== -->
+    <script>
+        function formatNameForURL(name) {
+            let cleanName = name.trim().replace(/\s+/g, ' ');
+            return encodeURIComponent(cleanName);
+        }
+
+        document.getElementById('regCardForm').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+
+            // Form data extract karo
+            const collegeCode = document.getElementById('collegeCode').value.trim();
+            const faculty = document.getElementById('faculty').value;
+            const dob = document.getElementById('dob').value; 
+            const studentNameEncoded = formatNameForURL(document.getElementById('studentName').value);
+            const fatherNameEncoded = formatNameForURL(document.getElementById('fatherName').value);
+
+            // API URL banaiye
+            const baseUrl = "https://intermediate.biharboardonline.com/DummyRegCertificate.aspx";
+            const queryString = `?Studentname=${studentNameEncoded}&Fathername=${fatherNameEncoded}&Collegecode=${collegeCode}&FacultyId=${faculty}&Dob=${dob}&from=StudentRegCardDownload`;
+            const generatedUrl = baseUrl + queryString;
+
+            // Body me class lagao jisse original website gayab ho jaye aur full screen layout aaye
+            document.body.classList.add('iframe-active');
+            
+            // Iframe me URL load karo
+            document.getElementById('admitCardFrame').src = generatedUrl;
+        });
+    </script>
+
+</body>
+</html>
