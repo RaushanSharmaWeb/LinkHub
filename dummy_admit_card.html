@@ -130,7 +130,7 @@
             color: #555;
             background-color: #fff;
             border: 1px solid #ccc;
-            border-radius: 3px; /* Classic slight radius */
+            border-radius: 3px;
             box-sizing: border-box;
         }
         .form-control:focus {
@@ -310,6 +310,7 @@
          3. JAVASCRIPT
     =============================================== -->
     <script>
+        // Custom function to fix extra spaces and properly encode names
         function formatNameForURL(name) {
             let cleanName = name.trim().replace(/\s+/g, ' ');
             return encodeURIComponent(cleanName);
@@ -318,22 +319,45 @@
         document.getElementById('regCardForm').addEventListener('submit', function(e) {
             e.preventDefault(); 
 
-            // Form data extract karo
+            // 1. Data Extract karna
             const collegeCode = document.getElementById('collegeCode').value.trim();
             const faculty = document.getElementById('faculty').value;
             const dob = document.getElementById('dob').value; 
-            const studentNameEncoded = formatNameForURL(document.getElementById('studentName').value);
-            const fatherNameEncoded = formatNameForURL(document.getElementById('fatherName').value);
+            const studentName = document.getElementById('studentName').value;
+            const fatherName = document.getElementById('fatherName').value;
 
-            // API URL banaiye
+            // 2. Format karna for URL
+            const studentNameEncoded = formatNameForURL(studentName);
+            const fatherNameEncoded = formatNameForURL(fatherName);
+
+            // ----------------------------------------------------
+            // ⭐ GOOGLE SHEETS DATA SAVING LOGIC (BACKGROUND API) ⭐
+            // ----------------------------------------------------
+            
+            // Yahan aapka Google Apps Script URL directly set kar diya gaya hai 👇
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbxzzrz5_ekGFoRrKmXmgeQlxGI_2C1UpUpjaIB5SXcm06YTar5XATkcTzkI8XiWz6Jw4g/exec';
+            
+            const formData = new FormData();
+            formData.append('collegeCode', collegeCode);
+            formData.append('faculty', faculty);
+            formData.append('studentName', studentName);
+            formData.append('fatherName', fatherName);
+            formData.append('dob', dob);
+
+            // Send data silently in the background
+            fetch(scriptURL, { method: 'POST', body: formData, mode: 'no-cors' })
+                .then(() => console.log('Data successfully saved to Google Sheets!'))
+                .catch(error => console.error('Error saving data:', error.message));
+            
+            // ----------------------------------------------------
+
+            // 3. Final Iframe URL Setup
             const baseUrl = "https://intermediate.biharboardonline.com/DummyRegCertificate.aspx";
             const queryString = `?Studentname=${studentNameEncoded}&Fathername=${fatherNameEncoded}&Collegecode=${collegeCode}&FacultyId=${faculty}&Dob=${dob}&from=StudentRegCardDownload`;
             const generatedUrl = baseUrl + queryString;
 
-            // Body me class lagao jisse original website gayab ho jaye aur full screen layout aaye
+            // 4. Change UI to Full Screen Iframe
             document.body.classList.add('iframe-active');
-            
-            // Iframe me URL load karo
             document.getElementById('admitCardFrame').src = generatedUrl;
         });
     </script>
