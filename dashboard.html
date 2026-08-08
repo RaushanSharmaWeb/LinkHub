@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Referral Portal - Admin & Affiliate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --box-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #cccccc;
+            --primary-color: #1a73e8;
+            --secondary-bg: #e8f0fe;
+            --notice-bg: #fff3cd;
+            --notice-text: #856404;
+        }
+
+        body { font-family: Arial, sans-serif; background: var(--bg-color); color: var(--text-color); display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+        
+        .box { background: var(--box-bg); padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 500px; text-align: center; position: relative; margin-top: 20px; }
+        .admin-box { max-width: 1000px; text-align: left; }
+
+        input, select, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid var(--border-color); border-radius: 5px; box-sizing: border-box; background: var(--bg-color); color: var(--text-color); font-family: inherit; }
+        button { width: 100%; padding: 10px; background: var(--primary-color); color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 10px; font-weight: bold; }
+        button:hover { opacity: 0.9; }
+        
+        .logout-btn { background: #dc3545; }
+        .success-btn { background: #28a745; }
+        .warning-btn { background: #ffc107; color: black; }
+        .dark-btn { background: #343a40; }
+
+        /* Notice Board */
+        .notice-banner { background: var(--notice-bg); color: var(--notice-text); padding: 10px; border-radius: 5px; margin-bottom: 15px; font-weight: bold; text-align: center; border: 1px solid var(--notice-text); display: none; }
+
+        /* User Dashboard */
+        #userDashboard { display: none; text-align: center; }
+        .profile-section { display: flex; gap: 10px; margin-bottom: 20px; }
+        
+        .count-box { background: var(--secondary-bg); padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid var(--primary-color); }
+        .count-box h1 { margin: 0; font-size: 55px; color: var(--primary-color); }
+        
+        .badge-area { font-size: 24px; margin-bottom: 10px; }
+        .badge-bronze { color: #cd7f32; }
+        .badge-silver { color: #c0c0c0; }
+        .badge-gold { color: #ffd700; text-shadow: 0 0 5px rgba(255, 215, 0, 0.5); }
+
+        .link-box { background: var(--bg-color); padding: 12px; border-radius: 5px; border: 1px dashed var(--primary-color); word-break: break-all; font-weight: bold; font-size: 14px; margin-bottom: 15px;}
+        .action-buttons { display: flex; gap: 10px; }
+
+        /* Leaderboard */
+        .leaderboard { background: var(--bg-color); border-radius: 5px; padding: 15px; margin-top: 20px; text-align: left; border: 1px solid var(--border-color); }
+        .leaderboard h3 { margin-top: 0; text-align: center; color: var(--primary-color); }
+        .leader-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-color); }
+        
+        /* Admin Area */
+        #adminDashboard { display: none; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-bottom: 20px; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: var(--secondary-bg); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color); }
+        .stat-card h3 { margin: 0; font-size: 14px; color: var(--text-color); }
+        .stat-card h2 { margin: 10px 0 0 0; font-size: 28px; color: var(--primary-color); }
+
+        .control-section { background: var(--secondary-bg); padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .control-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .control-row input, .control-row button { margin: 5px 0; width: auto; flex-grow: 1; }
+        
+        .settings-form { text-align: left; }
+        .settings-form label { font-weight: bold; font-size: 14px; margin-top: 10px; display: block; }
+        .settings-help { font-size: 12px; color: #666; margin-bottom: 5px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th, td { padding: 10px; border: 1px solid var(--border-color); text-align: left; }
+        th { background: var(--primary-color); color: white; }
+        .badge-banned { background: #dc3545; color: white; padding: 3px 8px; border-radius: 12px; font-size: 12px; }
+        
+        #bannedMessage { display: none; color: red; font-weight: bold; font-size: 20px; margin-top: 50px; }
+
+        @media (max-width: 600px) {
+            .action-buttons { flex-direction: column; }
+            .control-row { flex-direction: column; }
+            .control-row input, .control-row button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="box" id="mainContainer">
+
+        <div id="loadingMsg" style="display: none; color: var(--primary-color); font-weight: bold; margin-bottom: 15px;">Processing... Please wait.</div>
+
+        <!-- Global Notice Banner -->
+        <div class="notice-banner" id="globalNotice">
+            <i class="fa-solid fa-bullhorn"></i> <span id="noticeText"></span>
+        </div>
+
+        <!-- Login Area -->
+        <div id="loginArea">
+            <h2><i class="fa-solid fa-right-to-bracket"></i> Portal Login</h2>
+            <input type="email" id="email" placeholder="Enter Email Address">
+            <input type="password" id="password" placeholder="Enter Password">
+            <button id="loginBtn">Login</button>
+        </div>
+
+        <!-- Banned Screen -->
+        <div id="bannedMessage">
+            <i class="fa-solid fa-ban" style="font-size: 40px; margin-bottom:10px;"></i><br>
+            Your account has been suspended by the Admin.
+            <button class="logout-btn" onclick="logout()" style="margin-top:20px;">Logout</button>
+        </div>
+
+        <!-- ==============================================
+             NORMAL USER DASHBOARD
+        =============================================== -->
+        <div id="userDashboard">
+            <h2>Welcome <span id="displayName">Affiliate</span>!</h2>
+            <p style="font-size: 12px; color: gray;" id="userEmailDisplay"></p>
+            
+            <div class="profile-section">
+                <input type="text" id="updateNameInput" placeholder="Update your Display Name">
+                <button onclick="updateProfileName()" style="width: auto; padding: 0 15px;">Save</button>
+            </div>
+
+            <div class="badge-area" id="badgeArea"></div>
+
+            <div class="count-box">
+                <p style="margin:0;">Total Successful Referrals</p>
+                <h1 id="successCount">0</h1>
+            </div>
+
+            <p>Your Unique Share Link:</p>
+            <div class="link-box" id="refLink"></div>
+            
+            <div class="action-buttons">
+                <button onclick="copyLink()" class="success-btn"><i class="fa-solid fa-copy"></i> Copy Link</button>
+                <button onclick="shareOnWhatsApp()" style="background:#25D366;"><i class="fa-brands fa-whatsapp"></i> Share</button>
+            </div>
+
+            <!-- Leaderboard Widget -->
+            <div class="leaderboard">
+                <h3>🏆 Top Affiliates</h3>
+                <div id="leaderboardList">Loading...</div>
+            </div>
+
+            <button class="logout-btn" onclick="logout()" style="margin-top: 20px;">Logout</button>
+        </div>
+
+        <!-- ==============================================
+             ADMIN DASHBOARD
+        =============================================== -->
+        <div id="adminDashboard">
+            <div class="admin-header">
+                <h2><i class="fa-solid fa-hammer"></i> Admin Panel</h2>
+                <button class="logout-btn" onclick="logout()" style="width: auto; padding: 8px 15px;"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Affiliates</h3>
+                    <h2 id="statTotalUsers">0</h2>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Downloads</h3>
+                    <h2 id="statTotalDownloads">0</h2>
+                </div>
+                <div class="stat-card">
+                    <h3>Top Performer</h3>
+                    <h2 id="statBestPerformer" style="font-size: 18px; margin-top: 15px;">-</h2>
+                </div>
+            </div>
+
+            <!-- System Settings (NEW FEATURE) -->
+            <div class="control-section settings-form">
+                <h4><i class="fa-solid fa-gear"></i> System Settings</h4>
+                
+                <label>Main Website URL</label>
+                <div class="settings-help">The base link where students download admit cards.</div>
+                <input type="url" id="adminMainUrl" placeholder="https://your-site.com/index.html">
+
+                <label>WhatsApp Share Message</label>
+                <div class="settings-help">Use <b>[LINK]</b> exactly where you want the user's referral link to appear.</div>
+                <textarea id="adminWaMsg" rows="3" placeholder="Check your admit card here: [LINK]"></textarea>
+
+                <button class="success-btn" onclick="saveSystemSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+            </div>
+
+            <!-- Notice Board Update -->
+            <div class="control-section">
+                <h4><i class="fa-solid fa-bullhorn"></i> Update Notice Board</h4>
+                <div class="control-row">
+                    <input type="text" id="adminNoticeInput" placeholder="Type announcement here (Leave blank to remove)">
+                    <button class="warning-btn" onclick="updateNotice()">Publish Notice</button>
+                </div>
+            </div>
+
+            <!-- Add New Affiliate -->
+            <div class="control-section">
+                <h4><i class="fa-solid fa-user-plus"></i> Add New Affiliate</h4>
+                <div class="control-row">
+                    <input type="email" id="newEmail" placeholder="New User Email">
+                    <input type="text" id="newPassword" placeholder="Password (Min 6 chars)">
+                    <button class="success-btn" onclick="createNewUser()">Add User</button>
+                </div>
+            </div>
+
+            <!-- Manage Users -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                <h3><i class="fa-solid fa-users"></i> Manage Affiliates</h3>
+                <button class="dark-btn" onclick="exportToExcel()" style="width: auto; padding: 8px 15px;"><i class="fa-solid fa-file-excel"></i> Export CSV</button>
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table id="adminTable">
+                    <thead>
+                        <tr>
+                            <th>Name / Email</th>
+                            <th>Count</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs for Realtime Database -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+        import { getDatabase, ref, set, get, onValue, update } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyCwkPQM3G7MojxWlKkJPAERfwcKnk4Grhk",
+            authDomain: "portfolio-web-92e43.firebaseapp.com",
+            databaseURL: "https://portfolio-web-92e43-default-rtdb.firebaseio.com",
+            projectId: "portfolio-web-92e43",
+            storageBucket: "portfolio-web-92e43.firebasestorage.app",
+            messagingSenderId: "1066230810626",
+            appId: "1:1066230810626:web:648171e6a61ad49dea7f1b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const secondaryApp = initializeApp(firebaseConfig, "SecondaryApp");
+        const secondaryAuth = getAuth(secondaryApp);
+
+        // System Defaults (If database is empty)
+        let dynamicMainUrl = "https://raushansharmaweb.github.io/LinkHub/dummy_admit_card.html"; 
+        let dynamicWaMsg = "Bhai Bihar Board ka Dummy Admit Card aa gaya hai! Jaldi yahan se check kar le:\n\n[LINK]";
+        
+        let currentUserUid = null;
+        let globalUsersData = {}; 
+
+        const showLoading = (show) => document.getElementById('loadingMsg').style.display = show ? 'block' : 'none';
+
+        // -------------------------
+        // SYSTEM SETTINGS LISTENER
+        // -------------------------
+        onValue(ref(db, 'system/settings'), (snap) => {
+            if(snap.exists()) {
+                const settings = snap.val();
+                if(settings.mainUrl) dynamicMainUrl = settings.mainUrl;
+                if(settings.waMsg) dynamicWaMsg = settings.waMsg;
+                
+                // Update Admin Input fields
+                if(document.getElementById('adminMainUrl')) document.getElementById('adminMainUrl').value = dynamicMainUrl;
+                if(document.getElementById('adminWaMsg')) document.getElementById('adminWaMsg').value = dynamicWaMsg;
+
+                // Update User Interface Links dynamically
+                if(currentUserUid) {
+                    document.getElementById('refLink').innerText = `${dynamicMainUrl}?ref=${currentUserUid}`;
+                }
+            } else {
+                // Set default values in admin panel if no settings found
+                if(document.getElementById('adminMainUrl')) document.getElementById('adminMainUrl').value = dynamicMainUrl;
+                if(document.getElementById('adminWaMsg')) document.getElementById('adminWaMsg').value = dynamicWaMsg;
+            }
+        });
+
+        // Notice Board Listener
+        onValue(ref(db, 'system/notice'), (snap) => {
+            const notice = snap.val();
+            const banner = document.getElementById('globalNotice');
+            if(notice && notice.trim() !== "") {
+                document.getElementById('noticeText').innerText = notice;
+                banner.style.display = 'block';
+                if(document.getElementById('adminNoticeInput')) document.getElementById('adminNoticeInput').value = notice;
+            } else {
+                banner.style.display = 'none';
+            }
+        });
+
+        // -------------------------
+        // AUTHENTICATION & ROUTING
+        // -------------------------
+        document.getElementById('loginBtn').addEventListener('click', async () => {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            showLoading(true);
+            try { await signInWithEmailAndPassword(auth, email, password); } 
+            catch (error) { alert("Login Failed: " + error.message); showLoading(false); }
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUserUid = user.uid;
+                document.getElementById('loginArea').style.display = 'none';
+                showLoading(true);
+
+                const userRef = ref(db, 'referrals/' + user.uid);
+                let snapshot = await get(userRef);
+
+                if (!snapshot.exists()) {
+                    await set(userRef, { email: user.email, count: 0, role: "user", name: "", blocked: false });
+                    snapshot = await get(userRef);
+                }
+
+                const userData = snapshot.val();
+                showLoading(false);
+
+                // 🚨 Block Check
+                if (userData.blocked === true) {
+                    document.getElementById('bannedMessage').style.display = 'block';
+                    document.getElementById('userDashboard').style.display = 'none';
+                    document.getElementById('adminDashboard').style.display = 'none';
+                    return;
+                }
+
+                // Routing Admin vs User
+                if(userData && userData.role === "admin") {
+                    document.getElementById('mainContainer').classList.add('admin-box');
+                    document.getElementById('adminDashboard').style.display = 'block';
+                    loadAllUsersForAdmin(); 
+                } else {
+                    document.getElementById('userDashboard').style.display = 'block';
+                    document.getElementById('userEmailDisplay').innerText = user.email;
+                    document.getElementById('displayName').innerText = userData.name || "Affiliate";
+                    if(userData.name) document.getElementById('updateNameInput').value = userData.name;
+                    
+                    document.getElementById('refLink').innerText = `${dynamicMainUrl}?ref=${user.uid}`;
+                    
+                    onValue(userRef, (snap) => {
+                        if (snap.exists()) {
+                            const data = snap.val();
+                            const newCount = data.count || 0;
+                            
+                            if(data.blocked) { window.location.reload(); }
+
+                            let lastSavedCount = localStorage.getItem('lastCount_' + user.uid) || 0;
+                            if (newCount > lastSavedCount) {
+                                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                                localStorage.setItem('lastCount_' + user.uid, newCount);
+                            } else if (lastSavedCount === 0) {
+                                localStorage.setItem('lastCount_' + user.uid, newCount);
+                            }
+
+                            document.getElementById('successCount').innerText = newCount;
+                            
+                            let badge = "";
+                            if(newCount >= 100) badge = '<i class="fa-solid fa-medal badge-gold" title="Super Affiliate"></i> Gold Affiliate';
+                            else if(newCount >= 50) badge = '<i class="fa-solid fa-medal badge-silver"></i> Silver Affiliate';
+                            else if(newCount >= 10) badge = '<i class="fa-solid fa-medal badge-bronze"></i> Bronze Affiliate';
+                            document.getElementById('badgeArea').innerHTML = badge;
+                        }
+                    });
+
+                    loadLeaderboard();
+                }
+            } else {
+                currentUserUid = null;
+                showLoading(false);
+                document.getElementById('loginArea').style.display = 'block';
+                document.getElementById('userDashboard').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'none';
+                document.getElementById('bannedMessage').style.display = 'none';
+                document.getElementById('mainContainer').classList.remove('admin-box');
+            }
+        });
+
+        // -------------------------
+        // NORMAL USER FUNCTIONS
+        // -------------------------
+        window.updateProfileName = async () => {
+            const newName = document.getElementById('updateNameInput').value.trim();
+            if(newName && currentUserUid) {
+                await update(ref(db, 'referrals/' + currentUserUid), { name: newName });
+                document.getElementById('displayName').innerText = newName;
+                alert("Profile Updated!");
+            }
+        };
+
+        window.copyLink = () => {
+            navigator.clipboard.writeText(document.getElementById('refLink').innerText);
+            alert("Referral Link Copied!");
+        };
+
+        window.shareOnWhatsApp = () => {
+            const link = document.getElementById('refLink').innerText;
+            // Injecting the actual link into the custom Admin message
+            const finalMessage = dynamicWaMsg.replace('[LINK]', link);
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(finalMessage)}`, '_blank');
+        };
+
+        function loadLeaderboard() {
+            onValue(ref(db, 'referrals'), (snapshot) => {
+                if(snapshot.exists()) {
+                    let users = [];
+                    snapshot.forEach(child => {
+                        const data = child.val();
+                        if(data.role !== 'admin' && !data.blocked) {
+                            users.push({ name: data.name || data.email.split('@')[0], count: data.count || 0 });
+                        }
+                    });
+                    users.sort((a, b) => b.count - a.count);
+                    
+                    let html = '';
+                    for(let i=0; i<Math.min(3, users.length); i++) {
+                        let rankIcon = i===0 ? '🥇' : (i===1 ? '🥈' : '🥉');
+                        html += `<div class="leader-item">
+                                    <span>${rankIcon} ${users[i].name}</span>
+                                    <strong>${users[i].count}</strong>
+                                 </div>`;
+                    }
+                    document.getElementById('leaderboardList').innerHTML = html || "No data yet.";
+                }
+            });
+        }
+
+        // -------------------------
+        // ADMIN FUNCTIONS
+        // -------------------------
+        
+        // SYSTEM SETTINGS UPDATE (NEW)
+        window.saveSystemSettings = async () => {
+            const url = document.getElementById('adminMainUrl').value.trim();
+            const msg = document.getElementById('adminWaMsg').value.trim();
+            
+            if(!url || !msg) { alert("Please fill both URL and Message fields!"); return; }
+            
+            try {
+                await update(ref(db, 'system/settings'), {
+                    mainUrl: url,
+                    waMsg: msg
+                });
+                alert("System Settings Updated Successfully!");
+            } catch (error) {
+                alert("Error updating settings: " + error.message);
+            }
+        };
+
+        window.updateNotice = async () => {
+            const text = document.getElementById('adminNoticeInput').value;
+            await set(ref(db, 'system/notice'), text);
+            alert(text ? "Notice Published!" : "Notice Removed!");
+        };
+
+        window.createNewUser = async () => {
+            const newEmail = document.getElementById('newEmail').value.trim();
+            const newPassword = document.getElementById('newPassword').value;
+            if(!newEmail || !newPassword || newPassword.length < 6) { alert("Invalid email or password!"); return; }
+
+            showLoading(true);
+            try {
+                const userCred = await createUserWithEmailAndPassword(secondaryAuth, newEmail, newPassword);
+                await set(ref(db, 'referrals/' + userCred.user.uid), {
+                    email: newEmail, count: 0, role: "user", name: "", blocked: false
+                });
+                await signOut(secondaryAuth);
+                alert("User created!");
+                document.getElementById('newEmail').value = "";
+                document.getElementById('newPassword').value = "";
+                loadAllUsersForAdmin(); 
+            } catch (error) { alert("Error: " + error.message); }
+            showLoading(false);
+        };
+
+        async function loadAllUsersForAdmin() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = "<tr><td colspan='4'>Loading...</td></tr>";
+
+            onValue(ref(db, 'referrals'), (snapshot) => {
+                if (snapshot.exists()) {
+                    globalUsersData = snapshot.val(); 
+                    tbody.innerHTML = ""; 
+                    
+                    let totalUsers = 0, totalDownloads = 0, bestCount = -1, bestUser = "-";
+
+                    for (const uid in globalUsersData) {
+                        const data = globalUsersData[uid];
+                        
+                        if(data.role !== 'admin') {
+                            totalUsers++;
+                            totalDownloads += (data.count || 0);
+                            if(data.count > bestCount) { bestCount = data.count; bestUser = data.name || data.email; }
+                        }
+
+                        const nameDisplay = data.name ? `${data.name}<br><small>${data.email}</small>` : data.email;
+                        const statusBtn = data.role === 'admin' ? '' : 
+                            (data.blocked ? 
+                                `<button onclick="toggleBlock('${uid}', false)" class="success-btn" style="padding:4px; font-size:12px; margin:0;">Unblock</button>` : 
+                                `<button onclick="toggleBlock('${uid}', true)" class="logout-btn" style="padding:4px; font-size:12px; margin:0;">Block</button>`);
+                        
+                        const statusLabel = data.blocked ? '<span class="badge-banned">Banned</span>' : 'Active';
+
+                        const row = `
+                            <tr>
+                                <td>${nameDisplay} ${data.role === 'admin' ? '<b style="color:red">[Admin]</b>' : ''}</td>
+                                <td>
+                                    <strong>${data.count}</strong><br>
+                                    ${data.role !== 'admin' ? `<button onclick="editCount('${uid}', ${data.count})" style="padding:2px 5px; font-size:11px; margin-top:5px; width:auto;">Edit</button>` : ''}
+                                </td>
+                                <td>${statusLabel}</td>
+                                <td style="display:flex; gap:5px; flex-direction:column;">
+                                    ${statusBtn}
+                                </td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    }
+
+                    document.getElementById('statTotalUsers').innerText = totalUsers;
+                    document.getElementById('statTotalDownloads').innerText = totalDownloads;
+                    document.getElementById('statBestPerformer').innerText = bestCount > 0 ? `${bestUser} (${bestCount})` : "-";
+
+                } else { tbody.innerHTML = `<tr><td colspan='4'>No users found.</td></tr>`; }
+            });
+        }
+
+        window.editCount = async (uid, currentCount) => {
+            const newCountStr = prompt(`Set new referral count:`, currentCount);
+            if(newCountStr && !isNaN(parseInt(newCountStr))) {
+                await update(ref(db, 'referrals/' + uid), { count: parseInt(newCountStr) });
+            }
+        };
+
+        window.toggleBlock = async (uid, blockStatus) => {
+            if(confirm(`Are you sure you want to ${blockStatus ? 'BLOCK' : 'UNBLOCK'} this user?`)) {
+                await update(ref(db, 'referrals/' + uid), { blocked: blockStatus });
+            }
+        };
+
+        window.exportToExcel = () => {
+            let csvContent = "data:text/csv;charset=utf-8,Name,Email,Role,Count,Status\n";
+            for(let uid in globalUsersData) {
+                let u = globalUsersData[uid];
+                csvContent += `"${u.name||''}","${u.email}","${u.role}","${u.count}","${u.blocked ? 'Banned' : 'Active'}"\n`;
+            }
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Affiliate_Report.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+
+        window.logout = () => signOut(auth);
+    </script>
+</body>
+</html>
