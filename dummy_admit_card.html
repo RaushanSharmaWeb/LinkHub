@@ -8,185 +8,46 @@
     
     <style>
         /* --- Government Site Reset & Base CSS --- */
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            background-color: #f5f5f5;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* Jab iframe khulega tab website gayab aur iframe full screen */
+        body { font-family: Arial, Helvetica, sans-serif; background-color: #f5f5f5; margin: 0; padding: 0; }
         body.iframe-active #main-website { display: none; }
         body.iframe-active #resultArea { display: block; }
         
-        /* --- Top Bar --- */
-        .top-bar {
-            background-color: #8b0000; /* Dark Maroon */
-            color: white;
-            font-size: 12px;
-            padding: 5px 20px;
-            display: flex;
-            justify-content: space-between;
-        }
+        .top-bar { background-color: #8b0000; color: white; font-size: 12px; padding: 5px 20px; display: flex; justify-content: space-between; }
         .top-bar a { color: white; text-decoration: none; margin-left: 15px; }
 
-        /* --- Header Section --- */
-        .header-main {
-            background-color: #ffffff;
-            padding: 15px 20px;
-            display: flex;
-            align-items: center;
-            border-bottom: 3px solid #003366; /* Dark Blue */
-        }
+        .header-main { background-color: #ffffff; padding: 15px 20px; display: flex; align-items: center; border-bottom: 3px solid #003366; }
         .header-logo { width: 90px; height: auto; margin-right: 20px; }
         .header-title { flex-grow: 1; }
-        .header-title h1 {
-            color: #d32f2f;
-            margin: 0;
-            font-size: 26px;
-            font-weight: bold;
-        }
-        .header-title h2 {
-            color: #003366;
-            margin: 5px 0 0 0;
-            font-size: 18px;
-            font-weight: bold;
-            font-family: "Times New Roman", Times, serif;
-        }
+        .header-title h1 { color: #d32f2f; margin: 0; font-size: 26px; font-weight: bold; }
+        .header-title h2 { color: #003366; margin: 5px 0 0 0; font-size: 18px; font-weight: bold; font-family: "Times New Roman", Times, serif; }
 
-        /* --- Navbar --- */
-        .navbar {
-            background-color: #003366;
-            color: white;
-            padding: 10px 20px;
-            font-size: 14px;
-            font-weight: bold;
-        }
+        .navbar { background-color: #003366; color: white; padding: 10px 20px; font-size: 14px; font-weight: bold; }
+        .news-ticker { background-color: #fff3cd; color: #856404; padding: 8px 10px; font-size: 14px; border-bottom: 1px solid #ffeeba; font-weight: bold; display: flex; }
+        .news-ticker span { background-color: #dc3545; color: white; padding: 2px 8px; border-radius: 3px; margin-right: 10px; font-size: 12px; }
 
-        /* --- Marquee (Scrolling Text) --- */
-        .news-ticker {
-            background-color: #fff3cd;
-            color: #856404;
-            padding: 8px 10px;
-            font-size: 14px;
-            border-bottom: 1px solid #ffeeba;
-            font-weight: bold;
-            display: flex;
-        }
-        .news-ticker span {
-            background-color: #dc3545;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 3px;
-            margin-right: 10px;
-            font-size: 12px;
-        }
-
-        /* --- Main Content Area --- */
-        .container {
-            max-width: 900px;
-            margin: 30px auto;
-            padding: 0 15px;
-        }
-
-        /* --- Classic Panel Form --- */
-        .panel {
-            background-color: #fff;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-        .panel-heading {
-            background-color: #f5f5f5;
-            border-bottom: 1px solid #ddd;
-            padding: 12px 15px;
-            color: #333;
-            font-size: 16px;
-            font-weight: bold;
-        }
+        .container { max-width: 900px; margin: 30px auto; padding: 0 15px; }
+        .panel { background-color: #fff; border: 1px solid #ddd; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .panel-heading { background-color: #f5f5f5; border-bottom: 1px solid #ddd; padding: 12px 15px; color: #333; font-size: 16px; font-weight: bold; }
         .panel-body { padding: 25px; }
 
-        /* Form Controls */
-        .form-row {
-            display: flex;
-            flex-wrap: wrap;
-            margin-bottom: 15px;
-            align-items: center;
-        }
-        .form-row label {
-            flex: 0 0 30%;
-            font-size: 14px;
-            font-weight: bold;
-            color: #333;
-        }
-        .form-row .input-wrapper {
-            flex: 0 0 70%;
-        }
-        .form-control {
-            width: 100%;
-            padding: 6px 12px;
-            font-size: 14px;
-            line-height: 1.4;
-            color: #555;
-            background-color: #fff;
-            border: 1px solid #ccc;
-            border-radius: 3px;
-            box-sizing: border-box;
-        }
-        .form-control:focus {
-            border-color: #66afe9;
-            outline: 0;
-            box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102, 175, 233, .6);
-        }
+        .form-row { display: flex; flex-wrap: wrap; margin-bottom: 15px; align-items: center; }
+        .form-row label { flex: 0 0 30%; font-size: 14px; font-weight: bold; color: #333; }
+        .form-row .input-wrapper { flex: 0 0 70%; }
+        .form-control { width: 100%; padding: 6px 12px; font-size: 14px; border: 1px solid #ccc; border-radius: 3px; box-sizing: border-box; }
+        .form-control:focus { border-color: #66afe9; outline: 0; box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102, 175, 233, .6); }
         .required { color: red; }
 
-        /* Buttons */
         .btn-container { text-align: center; margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px; }
-        .btn {
-            background-color: #5cb85c;
-            border: 1px solid #4cae4c;
-            color: white;
-            padding: 8px 20px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 3px;
-            cursor: pointer;
-            text-transform: uppercase;
-        }
+        .btn { background-color: #5cb85c; border: 1px solid #4cae4c; color: white; padding: 8px 20px; font-size: 14px; font-weight: bold; border-radius: 3px; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
         .btn:hover { background-color: #449d44; }
-        .btn-reset {
-            background-color: #d9534f;
-            border-color: #d43f3a;
-        }
+        .btn-reset { background-color: #d9534f; border-color: #d43f3a; }
         .btn-reset:hover { background-color: #c9302c; }
 
-        /* Footer */
-        .footer {
-            background-color: #222;
-            color: #ccc;
-            text-align: center;
-            padding: 15px;
-            font-size: 12px;
-            margin-top: 50px;
-            border-top: 3px solid #8b0000;
-        }
+        .footer { background-color: #222; color: #ccc; text-align: center; padding: 15px; font-size: 12px; margin-top: 50px; border-top: 3px solid #8b0000; }
 
-        /* --- Full Screen Iframe Result Area --- */
-        #resultArea {
-            display: none;
-            width: 100vw;
-            height: 100vh;
-            margin: 0;
-            padding: 0;
-        }
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
-        }
+        #resultArea { display: none; width: 100vw; height: 100vh; margin: 0; padding: 0; }
+        iframe { width: 100%; height: 100%; border: none; display: block; background: #fff; }
 
-        /* Mobile Responsiveness */
         @media (max-width: 600px) {
             .form-row label, .form-row .input-wrapper { flex: 0 0 100%; margin-bottom: 5px; }
             .header-main { flex-direction: column; text-align: center; }
@@ -197,34 +58,24 @@
 <body>
 
     <!-- ==============================================
-         1. MAIN WEBSITE AREA (Original Look)
+         1. MAIN WEBSITE AREA
     =============================================== -->
     <div id="main-website">
-        
-        <!-- Top Govt Bar -->
         <div class="top-bar">
             <div>Govt. of Bihar</div>
-            <div>
-                <i class="fa-solid fa-phone"></i> Helpdesk: 0612-2230009 
-                <a href="#">Skip to Main Content</a>
-            </div>
+            <div><i class="fa-solid fa-phone"></i> Helpdesk: 0612-2230009 <a href="#">Skip to Main Content</a></div>
         </div>
 
-        <!-- Official Header -->
         <div class="header-main">
-            <img src="https://intermediate.biharboardonline.com/assets/img/bsebimage.jpg" alt="BSEB Logo" class="header-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/en/5/5e/Bihar_School_Examination_Board_logo.png" alt="BSEB Logo" class="header-logo">
             <div class="header-title">
                 <h1>बिहार विद्यालय परीक्षा समिति, पटना</h1>
                 <h2>BIHAR SCHOOL EXAMINATION BOARD, PATNA</h2>
             </div>
         </div>
 
-        <!-- Blue Navbar -->
-        <div class="navbar">
-            <i class="fa-solid fa-house"></i> Home &nbsp; | &nbsp; About Us &nbsp; | &nbsp; Circulars &nbsp; | &nbsp; Contact Us
-        </div>
+        <div class="navbar"><i class="fa-solid fa-house"></i> Home &nbsp; | &nbsp; About Us &nbsp; | &nbsp; Circulars &nbsp; | &nbsp; Contact Us</div>
 
-        <!-- News Ticker -->
         <div class="news-ticker">
             <span>NEW</span> 
             <marquee behavior="scroll" direction="left" scrollamount="5">
@@ -232,20 +83,14 @@
             </marquee>
         </div>
 
-        <!-- Main Form Container -->
         <div class="container">
             <div class="panel">
-                <div class="panel-heading">
-                    <i class="fa-solid fa-download"></i> Student Login - Download Dummy Registration Card
-                </div>
+                <div class="panel-heading"><i class="fa-solid fa-download"></i> Student Login - Download Dummy Registration Card</div>
                 <div class="panel-body">
                     <form id="regCardForm">
-                        
                         <div class="form-row">
                             <label>College Code <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <input type="number" id="collegeCode" class="form-control" placeholder="Enter 5 Digit College Code" required>
-                            </div>
+                            <div class="input-wrapper"><input type="number" id="collegeCode" class="form-control" placeholder="Enter 5 Digit College Code" required></div>
                         </div>
 
                         <div class="form-row">
@@ -263,78 +108,92 @@
 
                         <div class="form-row">
                             <label>Student Name <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <input type="text" id="studentName" class="form-control" placeholder="Enter Student Name" required>
-                            </div>
+                            <div class="input-wrapper"><input type="text" id="studentName" class="form-control" placeholder="Enter Student Name" required></div>
                         </div>
 
                         <div class="form-row">
                             <label>Father's Name <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <input type="text" id="fatherName" class="form-control" placeholder="Enter Father's Name" required>
-                            </div>
+                            <div class="input-wrapper"><input type="text" id="fatherName" class="form-control" placeholder="Enter Father's Name" required></div>
                         </div>
 
                         <div class="form-row">
                             <label>Date of Birth <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <input type="date" id="dob" class="form-control" required>
-                            </div>
+                            <div class="input-wrapper"><input type="date" id="dob" class="form-control" required></div>
                         </div>
 
                         <div class="btn-container">
-                            <button type="submit" class="btn">View / Print</button>
+                            <button type="submit" id="submitBtn" class="btn">View / Print</button>
                             <button type="reset" class="btn btn-reset">Clear</button>
                         </div>
-                        
                     </form>
                 </div>
             </div>
         </div>
 
-        <!-- Official Footer -->
-        <div class="footer">
-            &copy; 2024-2026 Bihar School Examination Board. All Rights Reserved.<br>
-            Designed & Developed by IT Cell, BSEB.
-        </div>
+        <div class="footer">&copy; 2024-2026 Bihar School Examination Board. All Rights Reserved.</div>
     </div>
 
     <!-- ==============================================
-         2. RESULT AREA (Full Screen Iframe)
+         2. RESULT AREA (Pure Full Screen Iframe)
     =============================================== -->
     <div id="resultArea">
         <iframe id="admitCardFrame" src=""></iframe>
     </div>
 
     <!-- ==============================================
-         3. JAVASCRIPT
+         3. JAVASCRIPT (Realtime Database + Google Sheets)
     =============================================== -->
-    <script>
-        // Custom function to fix extra spaces and properly encode names
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+        import { getDatabase, ref, update, increment } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyCwkPQM3G7MojxWlKkJPAERfwcKnk4Grhk",
+            authDomain: "portfolio-web-92e43.firebaseapp.com",
+            databaseURL: "https://portfolio-web-92e43-default-rtdb.firebaseio.com",
+            projectId: "portfolio-web-92e43",
+            storageBucket: "portfolio-web-92e43.firebasestorage.app",
+            messagingSenderId: "1066230810626",
+            appId: "1:1066230810626:web:648171e6a61ad49dea7f1b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // 1. Page load hote hi URL se ref code nikal kar Browser (localStorage) me save karna
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if(urlParams.has('ref')) {
+                localStorage.setItem("referredBy", urlParams.get('ref'));
+            }
+        });
+
         function formatNameForURL(name) {
             let cleanName = name.trim().replace(/\s+/g, ' ');
             return encodeURIComponent(cleanName);
         }
 
-        document.getElementById('regCardForm').addEventListener('submit', function(e) {
+        document.getElementById('regCardForm').addEventListener('submit', async function(e) {
             e.preventDefault(); 
 
-            // 1. Data Extract karna
             const collegeCode = document.getElementById('collegeCode').value.trim();
             const faculty = document.getElementById('faculty').value;
             const dob = document.getElementById('dob').value; 
             const studentName = document.getElementById('studentName').value;
             const fatherName = document.getElementById('fatherName').value;
 
-            // 2. Format karna for URL
             const studentNameEncoded = formatNameForURL(studentName);
             const fatherNameEncoded = formatNameForURL(fatherName);
 
-            // ----------------------------------------------------
-            // ⭐ GOOGLE SHEETS DATA SAVING LOGIC (BACKGROUND API) ⭐
-            // ----------------------------------------------------
-            
-            // Yahan aapka Google Apps Script URL directly set kar diya gaya hai 👇
+            const baseUrl = "https://intermediate.biharboardonline.com/DummyRegCertificate.aspx";
+            const queryString = `?Studentname=${studentNameEncoded}&Fathername=${fatherNameEncoded}&Collegecode=${collegeCode}&FacultyId=${faculty}&Dob=${dob}&from=StudentRegCardDownload`;
+            const generatedUrl = baseUrl + queryString;
+
+            // Referrer ID check karna
+            const referrerId = localStorage.getItem("referredBy") || "Direct";
+
+            // ⭐ GOOGLE SHEETS DATA SAVING ⭐
             const scriptURL = 'https://script.google.com/macros/s/AKfycbxzzrz5_ekGFoRrKmXmgeQlxGI_2C1UpUpjaIB5SXcm06YTar5XATkcTzkI8XiWz6Jw4g/exec';
             
             const formData = new FormData();
@@ -343,24 +202,32 @@
             formData.append('studentName', studentName);
             formData.append('fatherName', fatherName);
             formData.append('dob', dob);
+            // Yahan Referrer ID (UID ya "Direct") Google Sheet ko bheji ja rahi hai
+            formData.append('referrer', referrerId); 
 
-            // Send data silently in the background
             fetch(scriptURL, { method: 'POST', body: formData, mode: 'no-cors' })
-                .then(() => console.log('Data successfully saved to Google Sheets!'))
-                .catch(error => console.error('Error saving data:', error.message));
+                .then(() => console.log('Data saved instantly to Google Sheets!'))
+                .catch(e => console.error('Error saving data:', e));
+
+            // ⭐ FIREBASE COUNT +1 (Sirf tab jab koi referrer ho) ⭐
+            if(referrerId !== "Direct") {
+                try {
+                    await update(ref(db, 'referrals/' + referrerId), {
+                        count: increment(1)
+                    });
+                    
+                    // Count badhne ke baad Memory clear kar do
+                    localStorage.removeItem("referredBy");
+                    console.log("Referral Count +1 Successful!");
+                } catch (error) {
+                    console.log("Error updating count: ", error);
+                }
+            }
             
-            // ----------------------------------------------------
-
-            // 3. Final Iframe URL Setup
-            const baseUrl = "https://intermediate.biharboardonline.com/DummyRegCertificate.aspx";
-            const queryString = `?Studentname=${studentNameEncoded}&Fathername=${fatherNameEncoded}&Collegecode=${collegeCode}&FacultyId=${faculty}&Dob=${dob}&from=StudentRegCardDownload`;
-            const generatedUrl = baseUrl + queryString;
-
-            // 4. Change UI to Full Screen Iframe
+            // ⭐ SHOW IFRAME INSTANTLY ⭐
             document.body.classList.add('iframe-active');
             document.getElementById('admitCardFrame').src = generatedUrl;
         });
     </script>
-
 </body>
 </html>
